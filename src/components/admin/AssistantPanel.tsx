@@ -145,7 +145,7 @@ type Reconhecedor = {
   stop(): void;
   onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
 };
 
 function criarReconhecedor(): Reconhecedor | null {
@@ -153,6 +153,53 @@ function criarReconhecedor(): Reconhecedor | null {
   const w = window as unknown as { SpeechRecognition?: new () => Reconhecedor; webkitSpeechRecognition?: new () => Reconhecedor };
   const Classe = w.SpeechRecognition ?? w.webkitSpeechRecognition;
   return Classe ? new Classe() : null;
+}
+
+// ---------------------------------------------------------------------------
+// Voz do assistente: a síntese de fala do próprio aparelho (Android, iPhone,
+// Chrome/Edge no computador). Grátis e sem enviar o texto a outro serviço.
+
+const CHAVE_VOZ = "lp-assistente-voz";
+
+/** Tira a formatação que a voz leria em voz alta ("asterisco", "traço"). */
+function textoParaFala(texto: string): string {
+  return (
+    texto
+      .replace(/\*\*/g, "")
+      .replace(/^\s*[-•*]\s+/gm, "")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/\s*[·|]\s*/g, ", ")
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+      // Cada linha (item de lista, título) termina com ponto, para a voz fazer a pausa.
+      .split("\n")
+      .map((linha) => linha.trim())
+      .filter(Boolean)
+      .map((linha) => (/[.!?:;,]$/.test(linha) ? linha : `${linha}.`))
+      .join("\n")
+  );
+}
+
+/** Frases curtas: o Chrome interrompe falas longas no meio. */
+function dividirEmFrases(texto: string): string[] {
+  const frases = texto.split(/(?<=[.!?;:])\s+|\n+/).map((f) => f.trim()).filter(Boolean);
+  const partes: string[] = [];
+  for (const frase of frases) {
+    const ultima = partes[partes.length - 1];
+    if (ultima && ultima.length + frase.length < 180) partes[partes.length - 1] = `${ultima} ${frase}`;
+    else partes.push(frase);
+  }
+  return partes;
+}
+
+/** Prefere as vozes mais naturais em português do Brasil, quando o aparelho tem. */
+function escolherVoz(): SpeechSynthesisVoice | null {
+  const todas = window.speechSynthesis.getVoices();
+  const br = todas.filter((v) => v.lang.replace("_", "-").toLowerCase().startsWith("pt-br"));
+  for (const preferida of [/natural|online/i, /google/i, /francisca|luciana|thalita|camila|vitoria/i]) {
+    const voz = br.find((v) => preferida.test(v.name));
+    if (voz) return voz;
+  }
+  return br[0] ?? todas.find((v) => v.lang.toLowerCase().startsWith("pt")) ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -175,11 +222,31 @@ export default function AssistantPanel() {
   const arquivoRef = useRef<HTMLInputElement>(null);
   const vozRef = useRef<Reconhecedor | null>(null);
 
+  // Voz (leitura em voz alta) e modo conversa.
+  const [temFala, setTemFala] = useState(false);
+  const [vozLigada, setVozLigada] = useState(false);
+  const [conversa, setConversa] = useState(false);
+  const [falando, setFalando] = useState(false);
+  // Refs: a fala e o microfone terminam em callbacks que não enxergam o estado novo.
+  const vozLigadaRef = useRef(false);
+  const conversaRef = useRef(false);
+  const falaIdRef = useRef(0);
+  const enviarRef = useRef<(texto: string) => void>(() => {});
+
   // Restaura a conversa da aba (some ao fechar o navegador).
   useEffect(() => {
     setEstado(lerEstado());
     setCarregado(true);
     setTemVoz(Boolean(criarReconhecedor()));
+    const fala = typeof window !== "undefined" && "speechSynthesis" in window;
+    setTemFala(fala);
+    if (fala) {
+      // As vozes carregam depois da página em alguns navegadores.
+      window.speechSynthesis.getVoices();
+      const ligada = localStorage.getItem(CHAVE_VOZ) === "1";
+      setVozLigada(ligada);
+      vozLigadaRef.current = ligada;
+    }
   }, []);
   useEffect(() => {
     if (!carregado) return;
@@ -217,6 +284,26 @@ export default function AssistantPanel() {
     return () => window.removeEventListener("keydown", fechar);
   }, [aberto]);
 
+  // Fechou o painel: para de falar, de ouvir e sai do modo conversa.
+  useEffect(() => {
+    if (aberto) return;
+    conversaRef.current = false;
+    setConversa(false);
+    vozRef.current?.stop();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      falaIdRef.current++;
+      window.speechSynthesis.cancel();
+      setFalando(false);
+    }
+  }, [aberto]);
+
+  // O modo conversa envia o que foi dito a partir de um callback do microfone.
+  useEffect(() => {
+    enviarRef.current = (t: string) => {
+      enviar(t);
+    };
+  });
+
   // -------------------------------------------------------------------------
 
   async function adicionarArquivos(lista: FileList | File[]) {
@@ -246,6 +333,7 @@ export default function AssistantPanel() {
     }
 
     setAviso(null);
+    pararFala();
     setEnviando(true);
     const anexosEnviados = anexos;
     const notas = estado.notas;
@@ -282,11 +370,17 @@ export default function AssistantPanel() {
         notas: s.notas.filter((n) => !notas.includes(n)),
         arquivos: [...s.arquivos, ...(dados.arquivos ?? [])],
       }));
+      if (vozLigadaRef.current) {
+        const temCartao = (dados.propostas ?? []).length > 0;
+        falar(`${dados.resposta ?? ""}${temCartao ? "\nConfira o cartão e toque em Confirmar para gravar." : ""}`);
+      }
     } catch (e) {
       // A mensagem não entrou no histórico: devolve o texto e os anexos para tentar de novo.
+      const mensagem = e instanceof Error ? e.message : "Erro inesperado.";
       setTexto(conteudo);
       setAnexos(anexosEnviados);
-      setEstado((s) => ({ ...s, itens: [...s.itens, { tipo: "erro", texto: e instanceof Error ? e.message : "Erro inesperado." }] }));
+      setEstado((s) => ({ ...s, itens: [...s.itens, { tipo: "erro", texto: mensagem }] }));
+      if (vozLigadaRef.current) falar(mensagem, { voltarAOuvir: false });
     } finally {
       setEnviando(false);
     }
@@ -348,17 +442,52 @@ export default function AssistantPanel() {
     carregarResumo();
   }
 
-  function alternarVoz() {
-    if (ouvindo) {
-      vozRef.current?.stop();
-      return;
-    }
+  // --- Voz ------------------------------------------------------------------
+
+  function pararFala() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    falaIdRef.current++; // invalida o "terminou de falar" da fala interrompida
+    window.speechSynthesis.cancel();
+    setFalando(false);
+  }
+
+  /** Lê o texto em voz alta. No modo conversa, volta a ouvir quando termina. */
+  function falar(texto: string, { voltarAOuvir = true } = {}) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    pararFala();
+    const partes = dividirEmFrases(textoParaFala(texto));
+    if (!partes.length) return;
+    const id = falaIdRef.current;
+    const voz = escolherVoz();
+    setFalando(true);
+    partes.forEach((parte, i) => {
+      const fala = new SpeechSynthesisUtterance(parte);
+      fala.lang = "pt-BR";
+      if (voz) fala.voice = voz;
+      fala.rate = 1.05;
+      if (i === partes.length - 1) {
+        fala.onend = () => {
+          if (id !== falaIdRef.current) return;
+          setFalando(false);
+          if (voltarAOuvir && conversaRef.current) ouvir(true);
+        };
+        fala.onerror = () => {
+          if (id === falaIdRef.current) setFalando(false);
+        };
+      }
+      window.speechSynthesis.speak(fala);
+    });
+  }
+
+  /** Liga o microfone. Com `autoEnviar` (modo conversa), envia sozinho quando a pessoa para de falar. */
+  function ouvir(autoEnviar = false) {
     const rec = criarReconhecedor();
     if (!rec) return;
+    pararFala();
     rec.lang = "pt-BR";
-    rec.continuous = true;
+    rec.continuous = !autoEnviar;
     rec.interimResults = false;
-    const base = texto ? `${texto.trimEnd()} ` : "";
+    const base = !autoEnviar && texto ? `${texto.trimEnd()} ` : "";
     let ditado = "";
     rec.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -366,14 +495,65 @@ export default function AssistantPanel() {
       }
       setTexto(base + ditado.trim());
     };
-    rec.onend = () => setOuvindo(false);
-    rec.onerror = () => {
+    rec.onend = () => {
       setOuvindo(false);
+      if (autoEnviar && conversaRef.current && ditado.trim()) enviarRef.current(ditado.trim());
+    };
+    rec.onerror = (e) => {
+      setOuvindo(false);
+      // Silêncio no modo conversa não é erro: só para de ouvir.
+      if (e?.error === "no-speech" || e?.error === "aborted") return;
       setAviso("Não consegui usar o microfone. Confira a permissão do navegador.");
     };
     vozRef.current = rec;
     setOuvindo(true);
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      setOuvindo(false);
+    }
+  }
+
+  function alternarVoz() {
+    if (ouvindo) {
+      vozRef.current?.stop();
+      return;
+    }
+    ouvir(conversaRef.current);
+  }
+
+  function alternarLeitura() {
+    const nova = !vozLigada;
+    setVozLigada(nova);
+    vozLigadaRef.current = nova;
+    localStorage.setItem(CHAVE_VOZ, nova ? "1" : "0");
+    if (nova) {
+      // Falar algo no próprio toque libera a voz no iPhone para as respostas seguintes.
+      falar("Leitura em voz alta ligada.", { voltarAOuvir: false });
+    } else {
+      pararFala();
+      conversaRef.current = false;
+      setConversa(false);
+    }
+  }
+
+  function alternarConversa() {
+    if (conversa) {
+      conversaRef.current = false;
+      setConversa(false);
+      vozRef.current?.stop();
+      pararFala();
+      return;
+    }
+    conversaRef.current = true;
+    setConversa(true);
+    if (!vozLigada) {
+      setVozLigada(true);
+      vozLigadaRef.current = true;
+      localStorage.setItem(CHAVE_VOZ, "1");
+    }
+    // Ao terminar a frase, o microfone liga sozinho.
+    falar("Modo conversa ligado. Pode falar.");
   }
 
   // -------------------------------------------------------------------------
@@ -407,6 +587,23 @@ export default function AssistantPanel() {
             <span>Escreva, dite ou anexe. Nada é gravado sem a sua confirmação.</span>
           </div>
           <div className="assistente-topo-acoes">
+            {temFala &&
+              (falando ? (
+                <button type="button" className="assistente-som ativo" onClick={pararFala} title="Parar a voz" aria-label="Parar a voz">
+                  ⏹
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={`assistente-som${vozLigada ? " ativo" : ""}`}
+                  onClick={alternarLeitura}
+                  aria-pressed={vozLigada}
+                  title={vozLigada ? "Desligar a leitura em voz alta" : "Ler as respostas em voz alta"}
+                  aria-label={vozLigada ? "Desligar a leitura em voz alta" : "Ler as respostas em voz alta"}
+                >
+                  {vozLigada ? "🔊" : "🔇"}
+                </button>
+              ))}
             <button type="button" className="admin-btn admin-btn-line admin-btn-sm" onClick={novaConversa} disabled={enviando}>
               Nova conversa
             </button>
@@ -457,6 +654,11 @@ export default function AssistantPanel() {
               return (
                 <div key={i} className="assistente-msg ia">
                   <TextoFormatado texto={item.texto} />
+                  {temFala && (
+                    <button type="button" className="assistente-ouvir" onClick={() => falar(item.texto, { voltarAOuvir: false })}>
+                      🔊 Ouvir
+                    </button>
+                  )}
                 </div>
               );
             }
@@ -489,6 +691,12 @@ export default function AssistantPanel() {
           }}
         >
           {aviso && <div className="assistente-aviso">{aviso}</div>}
+          {conversa && (
+            <div className="assistente-conversa-aviso">
+              {ouvindo ? "🎤 Ouvindo… fale e faça uma pausa para enviar." : falando ? "🔊 Respondendo…" : enviando ? "Pensando…" : "Toque no 🎤 para falar."}
+              <span> Para gravar, toque em Confirmar no cartão.</span>
+            </div>
+          )}
           {anexos.length > 0 && (
             <div className="assistente-anexos">
               {anexos.map((a, i) => (
@@ -547,6 +755,17 @@ export default function AssistantPanel() {
                 title={ouvindo ? "Parar de ouvir" : "Ditar"}
               >
                 🎤
+              </button>
+            )}
+            {temVoz && temFala && (
+              <button
+                type="button"
+                className={`assistente-conversa-btn${conversa ? " ativo" : ""}`}
+                onClick={alternarConversa}
+                aria-pressed={conversa}
+                title={conversa ? "Sair do modo conversa" : "Conversar por voz: ele responde falando e volta a ouvir"}
+              >
+                {conversa ? "Sair da conversa" : "Conversar por voz"}
               </button>
             )}
             <button type="button" className="admin-btn admin-btn-gold admin-btn-sm" onClick={() => enviar()} disabled={enviando || (!texto.trim() && !anexos.length)}>
