@@ -181,6 +181,84 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_actions: {
+        Row: {
+          actions: Json
+          created_at: string
+          id: string
+          results: Json
+          summary: string | null
+          user_id: string | null
+        }
+        Insert: {
+          actions?: Json
+          created_at?: string
+          id?: string
+          results?: Json
+          summary?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          actions?: Json
+          created_at?: string
+          id?: string
+          results?: Json
+          summary?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      event_suppliers: {
+        Row: {
+          amount: number | null
+          created_at: string
+          event_id: string
+          id: string
+          notes: string | null
+          service: string | null
+          status: string
+          supplier_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          event_id: string
+          id?: string
+          notes?: string | null
+          service?: string | null
+          status?: string
+          supplier_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          notes?: string | null
+          service?: string | null
+          status?: string
+          supplier_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_suppliers_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_suppliers_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       accounts_payable: {
         Row: {
           amount: number
@@ -932,6 +1010,10 @@ export type Database = {
         Row: {
           client_id: string | null
           created_at: string
+          desired_event_date: string | null
+          guest_count: number | null
+          instagram_handle: string | null
+          location: string | null
           email: string | null
           estimated_value: number | null
           event_type: string | null
@@ -949,6 +1031,10 @@ export type Database = {
         Insert: {
           client_id?: string | null
           created_at?: string
+          desired_event_date?: string | null
+          guest_count?: number | null
+          instagram_handle?: string | null
+          location?: string | null
           email?: string | null
           estimated_value?: number | null
           event_type?: string | null
@@ -966,6 +1052,10 @@ export type Database = {
         Update: {
           client_id?: string | null
           created_at?: string
+          desired_event_date?: string | null
+          guest_count?: number | null
+          instagram_handle?: string | null
+          location?: string | null
           email?: string | null
           estimated_value?: number | null
           event_type?: string | null

@@ -111,6 +111,35 @@ convidados abrem `/lp-casar/[slug]`. Schema em `supabase/migrations/0019_lp_casa
 - **Fora de propósito:** cartão, boleto, saldo real, taxas, shopping/cashback, cartão postal físico e venda de domínio pelo site dependem de contrato com intermediador, gráfica ou registrador. Não simular esses recursos.
 - **Pendências:** sem limite de envios por IP nos formulários públicos (só campo invisível e teto por site). Texto dos termos precisa de revisão jurídica. Backend Supabase ainda não testado de ponta a ponta. Definir preço do serviço antes de divulgar.
 
+## Assistente de IA do painel (fases 1 e 2)
+
+Botão "Assistente" fixo em todo o `/admin` (só `admin` e `usuario_avancado`), que abre um painel lateral. A equipe escreve,
+dita (reconhecimento de voz do próprio navegador, sem custo) ou anexa foto, print, PDF ou conversa `.txt` do WhatsApp, e a IA
+transforma isso em clientes, eventos, agenda, contas, fornecedores, oportunidades e convidados, além de responder perguntas
+sobre agenda e finanças. Ao abrir, mostra um resumo do dia calculado direto do banco (sem IA).
+
+- **Código:** `src/lib/assistente/` (ciclo em `agente.ts`, ações de escrita em `acoes.ts`, consultas em `consultas.ts`,
+  ferramentas e instruções em `ferramentas.ts`/`instrucoes.ts`), rotas em `src/app/api/admin/assistente/`, tela em
+  `src/components/admin/AssistantPanel.tsx`.
+- **Nada é gravado sem confirmação:** a IA só lê na hora; para gravar ela chama `propor_acoes`, que valida tudo (inclusive se os
+  ids citados existem) e vira um cartão. O clique em "Confirmar" chama `api/admin/assistente/executar`, que valida de novo e grava.
+- **Permissões:** leitura e gravação usam o cliente Supabase da sessão de quem está logado, nunca a service role: o RLS vale como
+  em qualquer tela. Cada confirmação fica registrada em `ai_actions`.
+- **Modelo:** Claude Opus 5.5 (`claude-opus-5-5`) pela API da Anthropic, com esforço `medium`, cache de prompt e o fallback de
+  recusa do servidor (`server-side-fallback-2026-07-01`). Precisa de `ANTHROPIC_API_KEY` (local e na Vercel). Cada chamada registra o uso de tokens no log do servidor (`[assistente] uso`).
+- **Histórico:** fica no `sessionStorage` da aba e é reenviado inteiro a cada mensagem, sem edições (exigência da API para o
+  raciocínio do modelo). Anexos sobem para a Files API da Anthropic e entram no histórico só como `file_id`, para o corpo do pedido
+  ficar abaixo do limite de ~4,5 MB da Vercel. "Nova conversa" apaga esses arquivos.
+- **Migration 0020** (`ai_actions`, `event_suppliers`, campos de pedido em `opportunities`): sem ela, o resto funciona; o log não é
+  gravado, os dados do pedido da oportunidade vão para as observações e "fornecedor no evento" avisa que falta a migration.
+- **Desligado por padrão:** o botão só aparece com `ASSISTENTE_PAINEL=ligado` e `ANTHROPIC_API_KEY` no ambiente. Em 12/2026 a decisão foi usar só pela assinatura (skill `lp-gestao`), então ele fica desligado até haver créditos na API.
+- **Uso pessoal pela assinatura:** a assinatura do Claude não pode alimentar o painel (só a API, paga por uso). Para uso pessoal,
+  a skill `.claude/skills/lp-gestao/SKILL.md` ensina o Claude Code (ou um Projeto no app Claude, colando o texto nas instruções) a
+  operar o banco pelo conector do Supabase, com as mesmas regras do painel: confirmação antes de gravar, nada de apagar, busca antes
+  de criar, horário de Manaus. Nesse modo não há a trava do sistema nem RLS (o conector tem acesso total): a confirmação depende do Claude.
+- **Pendências:** `event_suppliers` ainda não aparece nas telas de evento (só pelo assistente). Integração oficial com WhatsApp e
+  Instagram (webhook da Meta) é a fase 3; por enquanto as conversas entram coladas ou exportadas.
+
 ## Identidade visual (não mexer sem pedido explícito)
 
 Paleta de cores (definida em `:root` no `globals.css`):

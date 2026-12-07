@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import AssistantPanel from "@/components/admin/AssistantPanel";
 import IconSprite from "@/components/site/IconSprite";
 import type { UserRole } from "@/lib/types";
 
@@ -16,12 +17,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const role = (profile?.role as UserRole) ?? "usuario_avancado";
+  // O assistente grava em clientes, eventos e financeiro: só para a equipe.
+  const isStaff = profile?.role === "admin" || profile?.role === "usuario_avancado";
+  // O assistente usa a API paga da Anthropic: só aparece quando alguém liga de propósito
+  // (ASSISTENTE_PAINEL=ligado) e a chave existe. Hoje o uso é pela assinatura, via Claude Code.
+  const assistenteLigado = isStaff && process.env.ASSISTENTE_PAINEL === "ligado" && Boolean(process.env.ANTHROPIC_API_KEY);
 
   return (
     <div className="admin-shell">
       <IconSprite />
-      <AdminSidebar userEmail={user.email ?? ""} role={(profile?.role as UserRole) ?? "usuario_avancado"} />
+      <AdminSidebar userEmail={user.email ?? ""} role={role} />
       <main className="admin-main">{children}</main>
+      {assistenteLigado && <AssistantPanel />}
     </div>
   );
 }
