@@ -1334,7 +1334,7 @@
 }
 .admin-sidebar .signout:hover{ color:var(--cream); }
 
-.admin-main{ flex:1; min-width:0; padding:36px 40px 60px; }
+.admin-main{ flex:1; min-width:0; padding:36px 40px 60px; overflow-x:clip; }
 .admin-topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; flex-wrap:wrap; gap:16px; }
 .admin-topbar h1{ font-family:'Playfair Display', serif; font-style:italic; font-size:28px; color:var(--espresso); }
 .admin-topbar p{ font-size:13px; color:var(--taupe-deep); margin-top:4px; }
@@ -1601,7 +1601,10 @@
 }
 
 @media (max-width: 860px){
-  .admin-stats-grid{ grid-template-columns:1fr 1fr; }
+  .admin-stats-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px){
+  .admin-stats-grid{ grid-template-columns:minmax(0, 1fr); }
 }
 
 /* Mapa visual de mesas e cadeiras (/admin/eventos/[id]/mesas) */
@@ -1940,6 +1943,24 @@
 .assistente-icone.ativo{ background:#fbeae6; border-color:#a13a2a; animation:assistente-pulso 1.2s infinite; }
 @keyframes assistente-pulso{ 50%{ box-shadow:0 0 0 6px rgba(161,58,42,0.15); } }
 @media (max-width:640px){
-  .assistente-fab span:not(.assistente-fab-badge){ display:none; }
-  .assistente-fab{ padding:14px; right:16px; bottom:16px; }
+  /* Maior, com texto, e acima da barra de gestos / barra do navegador. */
+  .assistente-fab{
+    right:max(16px, env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom));
+    padding:16px 22px 16px 18px; font-size:15px; gap:10px;
+    box-shadow:0 10px 30px -8px rgba(12,24,48,0.55);
+  }
+  .assistente-fab svg{ width:20px; height:20px; }
+  /* Painel em tela cheia, com a altura real visível (sem as barras do navegador). */
+  .assistente-painel{ width:100vw; height:100dvh; bottom:auto; border-left:none; }
+  .assistente-topo{ padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top)); }
+  .assistente-topo span{ display:none; }
+  .assistente-conversa{ padding:14px 14px; }
+  .assistente-msg{ max-width:96%; font-size:15px; }
+  .assistente-rodape{ padding:10px 12px calc(12px + env(safe-area-inset-bottom)); }
+  /* 16px evita o zoom automático do iPhone ao tocar na caixa. */
+  .assistente-caixa{ font-size:16px; min-height:56px; }
+  .assistente-icone{ width:42px; height:42px; font-size:18px; }
+  .assistente-botoes .admin-btn-gold{ padding:11px 20px; font-size:14px; }
+  .assistente-proposta-botoes .admin-btn{ padding:11px 18px; font-size:13.5px; }
+  .assistente-fechar{ font-size:32px; padding:0 6px; }
 }

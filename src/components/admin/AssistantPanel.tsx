@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import type { AcaoValidada, ResultadoAcao } from "@/lib/assistente/acoes";
 import type { ResumoDoDia } from "@/lib/assistente/consultas";
 
@@ -379,7 +380,10 @@ export default function AssistantPanel() {
 
   const pendentes = estado.itens.filter((i) => i.tipo === "proposta" && i.estado === "pendente").length;
 
-  return (
+  // Fica direto no <body>: assim nenhum layout de página (largura, overflow,
+  // transform) consegue deslocar o botão ou o painel, principalmente no celular.
+  if (!carregado) return null;
+  return createPortal(
     <>
       <button
         type="button"
@@ -551,7 +555,8 @@ export default function AssistantPanel() {
           </div>
         </div>
       </aside>
-    </>
+    </>,
+    document.body
   );
 }
 
