@@ -12,6 +12,11 @@ const nextConfig = {
     return [
       { source: "/lp-casar", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/lp-casar/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      // Áreas internas (painel, login, convites de fornecedor) também ficam fora.
+      { source: "/admin", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/convite-fornecedor/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/lp-memorias/entrar", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
   images: {
