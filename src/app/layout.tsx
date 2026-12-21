@@ -6,11 +6,15 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://lpcerimonial.com.br"),
   // Sem imagem própria, o WhatsApp e outros apps ampliam o favicon até ocupar o cartão inteiro.
   openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "LP Assessoria e Cerimonial",
     images: [{ url: "/og-lp-assessoria.jpg", width: 1200, height: 630, alt: "LP Assessoria e Cerimonial" }],
   },
-  title: "LP Assessoria e Cerimonial | Lia Pontes",
+  // O termo que as pessoas buscam vem primeiro: é o que o Google mostra em azul no resultado.
+  title: "Cerimonialista em Manaus | LP Assessoria e Cerimonial, Lia Pontes",
   description:
-    "Cerimonialista e assessora de eventos em Manaus. Casamentos, 15 anos, formaturas e eventos em geral, com mais de 15 anos de experiência.",
+    "Cerimonialista e assessora de eventos em Manaus há mais de 15 anos. Casamentos (especialista em casamentos católicos), 15 anos, formaturas e eventos em geral. Fale no WhatsApp.",
   icons: {
     icon: "/favicon.png",
   },

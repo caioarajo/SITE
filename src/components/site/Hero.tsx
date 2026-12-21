@@ -120,7 +120,7 @@ export default function Hero({ heroPhotoSrc, whatsappNumber }: { heroPhotoSrc: s
                 <use href="#ic-spark" />
               </svg>
             </span>{" "}
-            LP Assessoria &amp; Cerimonial
+            Cerimonialista em Manaus
           </motion.div>
 
           <motion.h1 variants={item} className="serif">
@@ -185,6 +185,7 @@ export default function Hero({ heroPhotoSrc, whatsappNumber }: { heroPhotoSrc: s
             <span className="hero-photo-mat" aria-hidden="true" />
             <div className="hero-photo-frame">
               <img
+                fetchPriority="high"
                 src={heroPhotoSrc}
                 alt="Noivos celebrando de mãos dadas sob um arco de flores, em cerimônia organizada pela LP Assessoria e Cerimonial"
               />
