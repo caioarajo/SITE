@@ -3,6 +3,10 @@ const nextConfig = {
   // Só vale em `next dev`: libera celulares na mesma rede local para testar
   // a LP Memórias (/lp-memorias) pelo IP do computador.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
+  // /llm.txt é um nome comum digitado por engano; leva ao arquivo padrão /llms.txt.
+  async redirects() {
+    return [{ source: "/llm.txt", destination: "/llms.txt", permanent: true }];
+  },
   // LP Casar em homologação: fora dos buscadores, inclusive nas páginas de erro.
   async headers() {
     return [
