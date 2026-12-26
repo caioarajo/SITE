@@ -454,7 +454,7 @@ export type Database = {
           counterparty: string | null
           created_at: string
           description: string
-          due_date: string
+          due_date: string | null
           event_id: string | null
           id: string
           invoice_id: string | null
@@ -471,7 +471,7 @@ export type Database = {
           counterparty?: string | null
           created_at?: string
           description: string
-          due_date: string
+          due_date?: string | null
           event_id?: string | null
           id?: string
           invoice_id?: string | null
@@ -488,7 +488,7 @@ export type Database = {
           counterparty?: string | null
           created_at?: string
           description?: string
-          due_date?: string
+          due_date?: string | null
           event_id?: string | null
           id?: string
           invoice_id?: string | null

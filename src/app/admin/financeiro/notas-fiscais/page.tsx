@@ -12,6 +12,7 @@ import {
   lerXmlNota,
   resumoNota,
   valorParaCampo,
+  venceu,
   type SituacaoNota,
 } from "@/lib/financeiro";
 import CompanyPicker, { useCompany } from "@/components/admin/CompanyPicker";
@@ -33,7 +34,7 @@ const novoForm = () => ({
   amount: "",
   withheld: "",
   parcelas: "1",
-  due_date: hojeManaus(),
+  due_date: "",
   method: "Pix",
   notes: "",
   pdf: null as File | null,
@@ -107,7 +108,7 @@ function NotasFiscaisContent() {
 
   const mes = hoje.slice(0, 7);
   const pendentes = lista.flatMap((l) => l.pendentes);
-  const vencidas = pendentes.filter((p) => p.due_date < hoje);
+  const vencidas = pendentes.filter((p) => venceu(p, hoje));
   const recebidasMes = notas
     .flatMap((n) => n.accounts_receivable)
     .filter((p) => p.status === "recebido" && p.received_date?.startsWith(mes));
@@ -120,7 +121,7 @@ function NotasFiscaisContent() {
   const total = form ? lerValor(form.amount) : null;
   const retido = form?.withheld ? lerValor(form.withheld) : 0;
   const parcelas =
-    form && total && retido !== null && total > retido && form.due_date
+    form && total && retido !== null && total > retido
       ? dividirParcelas(total - retido, Math.max(1, Number(form.parcelas)), form.due_date)
       : [];
 
@@ -381,9 +382,9 @@ function NotasFiscaisContent() {
                   <td style={{ whiteSpace: "nowrap" }}>{formatCurrency(nota.amount)}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     {formatCurrency(recebido)}
-                    {abertas[0] && (
+                    {abertas[0]?.due_date && (
                       <div className="nota-sub">
-                        {abertas[0].due_date < hoje ? "venceu" : "vence"} {formatDate(abertas[0].due_date)}
+                        {venceu(abertas[0], hoje) ? "venceu" : "vence"} {formatDate(abertas[0].due_date)}
                       </div>
                     )}
                   </td>
@@ -446,7 +447,9 @@ function NotasFiscaisContent() {
                         ? `Paga em ${formatDate(p.received_date)}${p.payment_method ? ` por ${p.payment_method}` : ""}`
                         : p.status === "cancelado"
                           ? "Cobrança cancelada"
-                          : `${p.due_date < hoje ? "Venceu" : "Vence"} em ${formatDate(p.due_date)}`}
+                          : p.due_date
+                            ? `${venceu(p, hoje) ? "Venceu" : "Vence"} em ${formatDate(p.due_date)}`
+                            : "Em aberto, sem vencimento"}
                     </div>
                   </div>
                   {p.status === "pendente" && baixa?.id !== p.id && (
@@ -682,12 +685,12 @@ function NotasFiscaisContent() {
               </label>
               <label className="field-group">
                 <span className="field-label">
-                  {form.parcelas === "0" ? "Data do pagamento" : form.parcelas === "1" ? "Vencimento" : "Primeiro vencimento"}
+                  {form.parcelas === "0" ? "Data do pagamento" : form.parcelas === "1" ? "Vencimento (opcional)" : "Primeiro vencimento"}
                 </span>
                 <input
                   className="field-input"
                   type="date"
-                  required
+                  required={form.parcelas !== "1"}
                   value={form.due_date}
                   onChange={(e) => setForm({ ...form, due_date: e.target.value })}
                 />
@@ -718,7 +721,7 @@ function NotasFiscaisContent() {
 
             {parcelas.length > 0 && form.parcelas !== "0" && (
               <p className="nota-sub">
-                Contas a Receber: {parcelas.map((p) => `${formatCurrency(p.amount)} em ${formatDate(p.due_date)}`).join("; ")}
+                Contas a Receber: {parcelas.map((p) => `${formatCurrency(p.amount)} ${p.due_date ? `em ${formatDate(p.due_date)}` : "sem vencimento"}`).join("; ")}
               </p>
             )}
             {erroForm && (

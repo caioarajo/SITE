@@ -7,13 +7,14 @@ import type { EChartsOption } from "echarts";
 import EChart from "@/components/admin/EChart";
 import type { PayableRow, ReceivableRow } from "@/lib/types";
 import { formatDate, formatCurrency } from "@/lib/utils";
+import { venceu } from "@/lib/financeiro";
 import { GREEN, RED, NAVY } from "@/lib/chartColors";
 
 function isOverduePayable(item: PayableRow, today: string) {
   return item.status === "pendente" && item.due_date < today;
 }
 function isOverdueReceivable(item: ReceivableRow, today: string) {
-  return item.status === "pendente" && item.due_date < today;
+  return item.status === "pendente" && venceu(item, today);
 }
 
 export default function FinanceiroDashboard({
@@ -77,10 +78,11 @@ export default function FinanceiroDashboard({
     ];
     const todayDate = new Date();
 
-    function amountInWindow(items: { due_date: string; amount: number; status: string }[], from: number, to: number) {
+    function amountInWindow(items: { due_date: string | null; amount: number; status: string }[], from: number, to: number) {
       return items
         .filter((item) => item.status === "pendente")
         .filter((item) => {
+          if (!item.due_date) return false;
           const due = new Date(item.due_date);
           const diffDays = Math.ceil((due.getTime() - todayDate.getTime()) / 86400000);
           return diffDays > from && diffDays <= to;

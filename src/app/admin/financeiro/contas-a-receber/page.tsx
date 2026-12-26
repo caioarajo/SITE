@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import type { ReceivableRow, ReceivableStatus, ClientRow, EventRow } from "@/lib/types";
 import { formatDate, formatCurrency } from "@/lib/utils";
-import { hojeManaus } from "@/lib/financeiro";
+import { hojeManaus, venceu } from "@/lib/financeiro";
 import CompanyPicker, { useCompany } from "@/components/admin/CompanyPicker";
 import Modal from "@/components/admin/Modal";
 import { ToastProvider, useToast } from "@/components/admin/Toast";
@@ -23,7 +23,7 @@ const emptyForm: Partial<ReceivableRow> = {
 };
 
 function isOverdue(item: ReceivableRow) {
-  return item.status === "pendente" && item.due_date < hojeManaus();
+  return item.status === "pendente" && venceu(item, hojeManaus());
 }
 
 function displayStatus(item: ReceivableRow): { key: string; label: string } {
@@ -54,7 +54,7 @@ function ContasAReceberPageContent() {
     const atual = ++pedido.current;
     setLoading(true);
     const [receivableRes, clientsRes, eventsRes] = await Promise.all([
-      supabase.from("accounts_receivable").select("*").eq("company_id", companyId).order("due_date", { ascending: true }),
+      supabase.from("accounts_receivable").select("*").eq("company_id", companyId).order("due_date", { ascending: true }).order("description"),
       supabase.from("clients").select("*").order("name", { ascending: true }),
       supabase.from("events").select("*").order("title", { ascending: true }),
     ]);
@@ -90,13 +90,14 @@ function ContasAReceberPageContent() {
     setSaving(true);
     const payload = { ...form };
     if (payload.status === "recebido" && !payload.received_date) payload.received_date = hojeManaus();
+    payload.due_date = payload.due_date || null;
     const { id, ...rest } = payload;
 
     const { error } = id
       ? await supabase.from("accounts_receivable").update(rest).eq("id", id)
       : await supabase
           .from("accounts_receivable")
-          .insert({ ...rest, company_id: companyId, description: rest.description!, amount: rest.amount!, due_date: rest.due_date! });
+          .insert({ ...rest, company_id: companyId, description: rest.description!, amount: rest.amount! });
 
     setSaving(false);
     if (error) {
@@ -244,7 +245,7 @@ function ContasAReceberPageContent() {
                 <input
                   className="field-input"
                   type="date"
-                  required
+                  required={!form.invoice_id}
                   value={form.due_date ?? ""}
                   onChange={(e) => setForm({ ...form, due_date: e.target.value })}
                 />

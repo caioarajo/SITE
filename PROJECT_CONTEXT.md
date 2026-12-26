@@ -147,6 +147,7 @@ O financeiro do painel controla três empresas (LP, W2 e Tacacaria), sempre sepa
 - **Seletor:** `components/admin/CompanyPicker.tsx`, em Contas a Pagar, Contas a Receber, Notas Fiscais e na aba Financeiro do dashboard. A aba Geral e o assistente usam só a LP.
 - **Acesso:** `can_access_company()` no RLS. `admin` vê todas; `usuario_avancado` só as empresas com `companies.staff_access = true` (hoje, a LP).
 - **Notas:** `/admin/financeiro/notas-fiscais` registra notas já emitidas fora do painel (não emite). A nota cria as parcelas em `accounts_receivable` (`invoice_id`) pela função `create_invoice`; a situação é calculada em `lib/financeiro.ts`, nunca gravada.
+- **Vencimento:** opcional na nota à vista (`0022_vencimento_opcional.sql`). Sem data, a parcela fica em aberto e nunca aparece como vencida; compare datas com `venceu()`.
 - **Cadastros:** clientes, fornecedores e eventos são da LP. Nas outras empresas o nome é livre (`counterparty`).
 - **Arquivos:** bucket privado `notas-fiscais`, em `<empresa>/<nota>/`.
 - **Pendência:** o leitor de XML foi testado só com exemplos montados, não com uma nota real.

@@ -26,15 +26,18 @@ function somarMeses(data: string, meses: number): string {
   return new Date(Date.UTC(ano, mes - 1 + meses, Math.min(dia, ultimo))).toISOString().slice(0, 10);
 }
 
-/** Divide em parcelas mensais; a diferença de centavos fica na última. */
+/** Divide em parcelas mensais; a diferença de centavos fica na última. Sem data, não há vencimento. */
 export function dividirParcelas(total: number, quantidade: number, primeiroVencimento: string) {
   const c = centavos(total);
   const base = Math.floor(c / quantidade);
   return Array.from({ length: quantidade }, (_, i) => ({
     amount: (i === quantidade - 1 ? c - base * (quantidade - 1) : base) / 100,
-    due_date: somarMeses(primeiroVencimento, i),
+    due_date: primeiroVencimento ? somarMeses(primeiroVencimento, i) : null,
   }));
 }
+
+/** Conta sem vencimento nunca vence. */
+export const venceu = (conta: { due_date: string | null }, hoje: string) => !!conta.due_date && conta.due_date < hoje;
 
 export type SituacaoNota = "aberta" | "parcial" | "atrasado" | "pago" | "cancelado";
 
@@ -54,7 +57,7 @@ export function resumoNota(nota: InvoiceRow, parcelas: ReceivableRow[], hoje: st
   let situacao: SituacaoNota = "aberta";
   if (nota.status === "cancelada") situacao = "cancelado";
   else if (recebido >= aReceber) situacao = "pago";
-  else if (pendentes.some((p) => p.due_date < hoje)) situacao = "atrasado";
+  else if (pendentes.some((p) => venceu(p, hoje))) situacao = "atrasado";
   else if (recebido > 0) situacao = "parcial";
   return { aReceber, recebido, pendentes, situacao };
 }

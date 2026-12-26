@@ -30,7 +30,7 @@ export default function GeneralDashboard({
     .filter((o) => o.stage !== "ganho" && o.stage !== "perdido")
     .reduce((sum, o) => sum + (o.estimated_value ?? 0), 0);
   const receivableThisMonth = receivable
-    .filter((r) => r.status === "pendente" && r.due_date.slice(0, 7) === currentMonth)
+    .filter((r) => r.status === "pendente" && r.due_date?.slice(0, 7) === currentMonth)
     .reduce((sum, r) => sum + r.amount, 0);
   const payableThisMonth = payable
     .filter((p) => p.status === "pendente" && p.due_date.slice(0, 7) === currentMonth)
