@@ -6,6 +6,7 @@ import GeneralDashboard from "@/components/admin/dashboards/GeneralDashboard";
 import CrmDashboard from "@/components/admin/dashboards/CrmDashboard";
 import CadastrosDashboard from "@/components/admin/dashboards/CadastrosDashboard";
 import FinanceiroDashboard from "@/components/admin/dashboards/FinanceiroDashboard";
+import CompanyPicker, { useCompany } from "@/components/admin/CompanyPicker";
 import type {
   LeadRow,
   ClientRow,
@@ -18,6 +19,23 @@ import type {
   ReceivableRow,
   GuestRow,
 } from "@/lib/types";
+
+/** Só as contas da empresa escolhida: os valores das empresas nunca se somam. */
+function FinanceiroPorEmpresa({ payable, receivable }: { payable: PayableRow[]; receivable: ReceivableRow[] }) {
+  const empresa = useCompany();
+  return (
+    <>
+      <CompanyPicker state={empresa} />
+      {empresa.companyId && (
+        <FinanceiroDashboard
+          key={empresa.companyId}
+          payable={payable.filter((p) => p.company_id === empresa.companyId)}
+          receivable={receivable.filter((r) => r.company_id === empresa.companyId)}
+        />
+      )}
+    </>
+  );
+}
 
 const TABS = [
   { id: "geral", label: "Geral" },
@@ -59,15 +77,15 @@ export default function AdminDashboardTabs({
           clients={clients}
           events={events}
           opportunities={opportunities}
-          payable={payable}
-          receivable={receivable}
+          payable={payable.filter((p) => p.company_id === "lp")}
+          receivable={receivable.filter((r) => r.company_id === "lp")}
         />
       )}
       {active === "crm" && <CrmDashboard opportunities={opportunities} />}
       {active === "cadastros" && (
         <CadastrosDashboard events={events} staff={staff} suppliers={suppliers} products={products} guests={guests} />
       )}
-      {active === "financeiro" && <FinanceiroDashboard payable={payable} receivable={receivable} />}
+      {active === "financeiro" && <FinanceiroPorEmpresa payable={payable} receivable={receivable} />}
     </AdminTabs>
   );
 }

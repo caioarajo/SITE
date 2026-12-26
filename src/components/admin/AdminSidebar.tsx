@@ -48,6 +48,7 @@ const NAV_GROUPS: NavGroup[] = [
     links: [
       { href: "/admin/financeiro/contas-a-pagar", label: "Contas a Pagar", icon: "arrow-up-circle" },
       { href: "/admin/financeiro/contas-a-receber", label: "Contas a Receber", icon: "arrow-down-circle" },
+      { href: "/admin/financeiro/notas-fiscais", label: "Notas Fiscais", icon: "receipt" },
     ],
   },
   {
@@ -69,6 +70,12 @@ const ADMIN_ONLY_GROUP: NavGroup = {
 };
 
 const ICONS: Record<string, React.ReactNode> = {
+  receipt: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21V3z" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 8h6M9 12h6" strokeLinecap="round" />
+    </svg>
+  ),
   grid: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <rect x="3" y="3" width="8" height="8" rx="1.5" />

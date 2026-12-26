@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import type { PayableRow, PayableStatus, SupplierRow, StaffRow, EventRow } from "@/lib/types";
 import { formatDate, formatCurrency } from "@/lib/utils";
+import { hojeManaus } from "@/lib/financeiro";
+import CompanyPicker, { useCompany } from "@/components/admin/CompanyPicker";
 import Modal from "@/components/admin/Modal";
 import { ToastProvider, useToast } from "@/components/admin/Toast";
 
@@ -15,7 +17,7 @@ const emptyForm: Partial<PayableRow> = {
   event_id: null,
   category: "",
   amount: 0,
-  due_date: new Date().toISOString().slice(0, 10),
+  due_date: hojeManaus(),
   paid_date: null,
   status: "pendente",
   payment_method: "",
@@ -23,7 +25,7 @@ const emptyForm: Partial<PayableRow> = {
 };
 
 function isOverdue(item: PayableRow) {
-  return item.status === "pendente" && item.due_date < new Date().toISOString().slice(0, 10);
+  return item.status === "pendente" && item.due_date < hojeManaus();
 }
 
 function displayStatus(item: PayableRow): { key: string; label: string } {
@@ -43,16 +45,25 @@ function ContasAPagarPageContent() {
   const [form, setForm] = useState<Partial<PayableRow> | null>(null);
   const [saving, setSaving] = useState(false);
   const supabase = createClient();
+  const empresa = useCompany();
+  const { companyId } = empresa;
+  // Clientes, fornecedores, colaboradores e eventos cadastrados são da LP.
+  const ehLp = companyId === "lp";
+  const pedido = useRef(0);
   const toast = useToast();
 
   async function load() {
+    if (!companyId) return;
+    const atual = ++pedido.current;
     setLoading(true);
     const [payableRes, suppliersRes, staffRes, eventsRes] = await Promise.all([
-      supabase.from("accounts_payable").select("*").order("due_date", { ascending: true }),
+      supabase.from("accounts_payable").select("*").eq("company_id", companyId).order("due_date", { ascending: true }),
       supabase.from("suppliers").select("*").order("name", { ascending: true }),
       supabase.from("staff").select("*").order("name", { ascending: true }),
       supabase.from("events").select("*").order("title", { ascending: true }),
     ]);
+    if (atual !== pedido.current) return; // trocou de empresa enquanto carregava
+    if (payableRes.error) toast.error(payableRes.error.message);
     setItems((payableRes.data as PayableRow[]) ?? []);
     setSuppliers((suppliersRes.data as SupplierRow[]) ?? []);
     setStaff((staffRes.data as StaffRow[]) ?? []);
@@ -61,9 +72,10 @@ function ContasAPagarPageContent() {
   }
 
   useEffect(() => {
+    setItems([]);
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [companyId]);
 
   const filtered = useMemo(() => {
     if (filter === "todos") return items;
@@ -82,16 +94,17 @@ function ContasAPagarPageContent() {
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!form) return;
+    if (!form || !companyId) return;
     setSaving(true);
     const payload = { ...form };
+    if (payload.status === "pago" && !payload.paid_date) payload.paid_date = hojeManaus();
     const { id, ...rest } = payload;
 
     const { error } = id
       ? await supabase.from("accounts_payable").update(rest).eq("id", id)
       : await supabase
           .from("accounts_payable")
-          .insert({ ...rest, description: rest.description!, amount: rest.amount!, due_date: rest.due_date! });
+          .insert({ ...rest, company_id: companyId, description: rest.description!, amount: rest.amount!, due_date: rest.due_date! });
 
     setSaving(false);
     if (error) {
@@ -106,7 +119,7 @@ function ContasAPagarPageContent() {
   async function markPaid(item: PayableRow) {
     const { error } = await supabase
       .from("accounts_payable")
-      .update({ status: "pago", paid_date: new Date().toISOString().slice(0, 10) })
+      .update({ status: "pago", paid_date: hojeManaus() })
       .eq("id", item.id);
     if (error) {
       toast.error(error.message);
@@ -132,12 +145,14 @@ function ContasAPagarPageContent() {
       <div className="admin-topbar">
         <div>
           <h1>Contas a Pagar</h1>
-          <p>Pagamentos a fornecedores, colaboradores e despesas de eventos</p>
+          <p>Pagamentos a fornecedores, colaboradores e demais despesas</p>
         </div>
-        <button className="admin-btn admin-btn-gold" onClick={() => setForm(emptyForm)}>
+        <button className="admin-btn admin-btn-gold" disabled={!companyId} onClick={() => setForm(emptyForm)}>
           + Nova conta
         </button>
       </div>
+
+      <CompanyPicker state={empresa} />
 
       <div className="admin-card">
         <div className="admin-filters-bar">
@@ -179,7 +194,7 @@ function ContasAPagarPageContent() {
                           ? staffName(item.staff_id)
                           : item.event_id
                             ? eventTitle(item.event_id)
-                            : "—"}
+                            : item.counterparty || "—"}
                     </td>
                     <td>{formatDate(item.due_date)}</td>
                     <td>{formatCurrency(item.amount)}</td>
@@ -252,53 +267,67 @@ function ContasAPagarPageContent() {
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
               />
             </div>
-            <div className="field-row">
+            {ehLp && (
+              <>
+                <div className="field-row">
+                  <div className="field-group">
+                    <label className="field-label">Fornecedor</label>
+                    <select
+                      className="field-select"
+                      value={form.supplier_id ?? ""}
+                      onChange={(e) => setForm({ ...form, supplier_id: e.target.value || null })}
+                    >
+                      <option value="">—</option>
+                      {suppliers.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field-group">
+                    <label className="field-label">Colaborador</label>
+                    <select
+                      className="field-select"
+                      value={form.staff_id ?? ""}
+                      onChange={(e) => setForm({ ...form, staff_id: e.target.value || null })}
+                    >
+                      <option value="">—</option>
+                      {staff.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="field-group">
+                  <label className="field-label">Evento</label>
+                  <select
+                    className="field-select"
+                    value={form.event_id ?? ""}
+                    onChange={(e) => setForm({ ...form, event_id: e.target.value || null })}
+                  >
+                    <option value="">—</option>
+                    {events.map((ev) => (
+                      <option key={ev.id} value={ev.id}>
+                        {ev.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
+            {!ehLp && (
               <div className="field-group">
-                <label className="field-label">Fornecedor</label>
-                <select
-                  className="field-select"
-                  value={form.supplier_id ?? ""}
-                  onChange={(e) => setForm({ ...form, supplier_id: e.target.value || null })}
-                >
-                  <option value="">—</option>
-                  {suppliers.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+                <label className="field-label">Fornecedor ou favorecido</label>
+                <input
+                  className="field-input"
+                  value={form.counterparty ?? ""}
+                  onChange={(e) => setForm({ ...form, counterparty: e.target.value })}
+                />
               </div>
-              <div className="field-group">
-                <label className="field-label">Colaborador</label>
-                <select
-                  className="field-select"
-                  value={form.staff_id ?? ""}
-                  onChange={(e) => setForm({ ...form, staff_id: e.target.value || null })}
-                >
-                  <option value="">—</option>
-                  {staff.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="field-group">
-              <label className="field-label">Evento</label>
-              <select
-                className="field-select"
-                value={form.event_id ?? ""}
-                onChange={(e) => setForm({ ...form, event_id: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {events.map((ev) => (
-                  <option key={ev.id} value={ev.id}>
-                    {ev.title}
-                  </option>
-                ))}
-              </select>
-            </div>
+            )}
             <div className="field-row">
               <div className="field-group">
                 <label className="field-label">Status</label>

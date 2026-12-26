@@ -1396,6 +1396,8 @@
 .status-em_contato{ background:#fff2d9; color:#93650b; }
 .status-fechado{ background:#e1f3e6; color:#276b41; }
 .status-pago, .status-recebido{ background:#e1f3e6; color:#276b41; }
+.status-aberta{ background:#fff2d9; color:#93650b; }
+.status-parcial{ background:#e5edff; color:#2a4dab; }
 .status-pendente{ background:#fff2d9; color:#93650b; }
 .status-atrasado{ background:#f7e3e0; color:#a13a2a; }
 .status-cancelado{ background:#efe7da; color:#5b4f42; }
@@ -1404,6 +1406,24 @@
 .status-em_andamento{ background:#fff2d9; color:#93650b; }
 .status-concluido{ background:#e1f3e6; color:#276b41; }
 .status-recusado{ background:#f7e3e0; color:#a13a2a; }
+
+/* Financeiro por empresa e notas fiscais */
+.company-picker{ display:inline-flex; flex-wrap:wrap; gap:4px; padding:4px; margin-bottom:24px; background:var(--cream); border-radius:8px; }
+.company-picker button{
+  min-height:40px; padding:0 20px; border:none; border-radius:5px; background:transparent; cursor:pointer;
+  font-family:'Jost', sans-serif; font-size:14px; font-weight:500; color:var(--espresso);
+}
+.company-picker button:hover{ background:var(--cream-alt); }
+.company-picker button[aria-pressed="true"]{ background:var(--navy); color:var(--cream); }
+.admin-stat-card .value.nota-valor{ font-size:25px; white-space:nowrap; }
+.nota-sub{ font-size:12.5px; color:var(--taupe-deep); }
+.nota-totais{ display:flex; flex-wrap:wrap; gap:12px 28px; margin-bottom:14px; font-size:17px; }
+.nota-totais span{ display:block; font-size:12.5px; color:var(--taupe-deep); }
+.nota-parcela{ border-top:1px solid var(--line); padding:12px 0; }
+.nota-parcela-linha{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.nota-baixa{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-top:12px; }
+.nota-baixa label{ flex:1 1 140px; }
+.nota-arquivos{ display:flex; flex-wrap:wrap; gap:8px; padding-top:16px; border-top:1px solid var(--line); }
 
 /* Abas do admin (dashboard em abas, etc.) */
 .admin-tabs{

@@ -274,20 +274,20 @@ export async function financeiro(db: Db, entrada: Linha) {
   const [rec, pag, recVencidas, pagVencidas] = await Promise.all([
     db
       .from("accounts_receivable")
-      .select("description, amount, due_date, status, received_date, clients(name), events(title)")
+      .select("description, amount, due_date, status, received_date, clients(name), events(title)").eq("company_id", "lp")
       .gte("due_date", de)
       .lte("due_date", ate)
       .order("due_date")
       .limit(500),
     db
       .from("accounts_payable")
-      .select("description, amount, due_date, status, paid_date, category, suppliers(name), events(title)")
+      .select("description, amount, due_date, status, paid_date, category, suppliers(name), events(title)").eq("company_id", "lp")
       .gte("due_date", de)
       .lte("due_date", ate)
       .order("due_date")
       .limit(500),
-    db.from("accounts_receivable").select("description, amount, due_date, clients(name), events(title)").eq("status", "pendente").lt("due_date", hojeStr).order("due_date").limit(100),
-    db.from("accounts_payable").select("description, amount, due_date, suppliers(name), events(title)").eq("status", "pendente").lt("due_date", hojeStr).order("due_date").limit(100),
+    db.from("accounts_receivable").select("description, amount, due_date, clients(name), events(title)").eq("company_id", "lp").eq("status", "pendente").lt("due_date", hojeStr).order("due_date").limit(100),
+    db.from("accounts_payable").select("description, amount, due_date, suppliers(name), events(title)").eq("company_id", "lp").eq("status", "pendente").lt("due_date", hojeStr).order("due_date").limit(100),
   ]);
   erro(rec.error);
   erro(pag.error);
@@ -364,7 +364,7 @@ export async function listarContas(db: Db, entrada: Linha) {
   if (tipo === "receber") {
     let q = db
       .from("accounts_receivable")
-      .select("id, description, amount, due_date, status, received_date, payment_method, clients(name), events(title)")
+      .select("id, description, amount, due_date, status, received_date, payment_method, clients(name), events(title)").eq("company_id", "lp")
       .order("due_date")
       .limit(limite);
     if (entrada.status) q = q.eq("status", String(entrada.status));
@@ -381,7 +381,7 @@ export async function listarContas(db: Db, entrada: Linha) {
 
   let q = db
     .from("accounts_payable")
-    .select("id, description, amount, due_date, status, paid_date, payment_method, category, suppliers(name), events(title)")
+    .select("id, description, amount, due_date, status, paid_date, payment_method, category, suppliers(name), events(title)").eq("company_id", "lp")
     .order("due_date")
     .limit(limite);
   if (entrada.status) q = q.eq("status", String(entrada.status));
@@ -476,10 +476,10 @@ export async function resumoDoDia(db: Db) {
       .neq("status", "concluido")
       .order("start_at", { ascending: false })
       .limit(8),
-    db.from("accounts_receivable").select("description, amount, due_date, clients(name)").eq("status", "pendente").lt("due_date", h).order("due_date"),
-    db.from("accounts_receivable").select("description, amount, due_date, clients(name)").eq("status", "pendente").gte("due_date", h).lte("due_date", semana).order("due_date"),
-    db.from("accounts_payable").select("description, amount, due_date, suppliers(name)").eq("status", "pendente").lt("due_date", h).order("due_date"),
-    db.from("accounts_payable").select("description, amount, due_date, suppliers(name)").eq("status", "pendente").gte("due_date", h).lte("due_date", semana).order("due_date"),
+    db.from("accounts_receivable").select("description, amount, due_date, clients(name)").eq("company_id", "lp").eq("status", "pendente").lt("due_date", h).order("due_date"),
+    db.from("accounts_receivable").select("description, amount, due_date, clients(name)").eq("company_id", "lp").eq("status", "pendente").gte("due_date", h).lte("due_date", semana).order("due_date"),
+    db.from("accounts_payable").select("description, amount, due_date, suppliers(name)").eq("company_id", "lp").eq("status", "pendente").lt("due_date", h).order("due_date"),
+    db.from("accounts_payable").select("description, amount, due_date, suppliers(name)").eq("company_id", "lp").eq("status", "pendente").gte("due_date", h).lte("due_date", semana).order("due_date"),
     db
       .from("events")
       .select("id, title, event_date, status, clients(name)")

@@ -259,10 +259,113 @@ export type Database = {
           },
         ]
       }
+      companies: {
+        Row: {
+          display_order: number
+          id: string
+          name: string
+          staff_access: boolean
+        }
+        Insert: {
+          display_order?: number
+          id: string
+          name: string
+          staff_access?: boolean
+        }
+        Update: {
+          display_order?: number
+          id?: string
+          name?: string
+          staff_access?: boolean
+        }
+        Relationships: [
+        ]
+      }
+      invoices: {
+        Row: {
+          amount: number
+          client_id: string | null
+          company_id: string
+          created_at: string
+          customer_name: string
+          event_id: string | null
+          id: string
+          issue_date: string
+          notes: string | null
+          number: string
+          pdf_path: string | null
+          series: string
+          status: string
+          updated_at: string
+          withheld_amount: number
+          xml_path: string | null
+        }
+        Insert: {
+          amount: number
+          client_id?: string | null
+          company_id: string
+          created_at?: string
+          customer_name: string
+          event_id?: string | null
+          id?: string
+          issue_date: string
+          notes?: string | null
+          number: string
+          pdf_path?: string | null
+          series?: string
+          status?: string
+          updated_at?: string
+          withheld_amount?: number
+          xml_path?: string | null
+        }
+        Update: {
+          amount?: number
+          client_id?: string | null
+          company_id?: string
+          created_at?: string
+          customer_name?: string
+          event_id?: string | null
+          id?: string
+          issue_date?: string
+          notes?: string | null
+          number?: string
+          pdf_path?: string | null
+          series?: string
+          status?: string
+          updated_at?: string
+          withheld_amount?: number
+          xml_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       accounts_payable: {
         Row: {
           amount: number
           category: string | null
+          company_id: string
+          counterparty: string | null
           created_at: string
           description: string
           due_date: string
@@ -279,6 +382,8 @@ export type Database = {
         Insert: {
           amount: number
           category?: string | null
+          company_id?: string
+          counterparty?: string | null
           created_at?: string
           description: string
           due_date: string
@@ -295,6 +400,8 @@ export type Database = {
         Update: {
           amount?: number
           category?: string | null
+          company_id?: string
+          counterparty?: string | null
           created_at?: string
           description?: string
           due_date?: string
@@ -309,6 +416,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "accounts_payable_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "accounts_payable_event_id_fkey"
             columns: ["event_id"]
@@ -336,11 +450,14 @@ export type Database = {
         Row: {
           amount: number
           client_id: string | null
+          company_id: string
+          counterparty: string | null
           created_at: string
           description: string
           due_date: string
           event_id: string | null
           id: string
+          invoice_id: string | null
           notes: string | null
           payment_method: string | null
           received_date: string | null
@@ -350,11 +467,14 @@ export type Database = {
         Insert: {
           amount: number
           client_id?: string | null
+          company_id?: string
+          counterparty?: string | null
           created_at?: string
           description: string
           due_date: string
           event_id?: string | null
           id?: string
+          invoice_id?: string | null
           notes?: string | null
           payment_method?: string | null
           received_date?: string | null
@@ -364,11 +484,14 @@ export type Database = {
         Update: {
           amount?: number
           client_id?: string | null
+          company_id?: string
+          counterparty?: string | null
           created_at?: string
           description?: string
           due_date?: string
           event_id?: string | null
           id?: string
+          invoice_id?: string | null
           notes?: string | null
           payment_method?: string | null
           received_date?: string | null
@@ -376,6 +499,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "accounts_receivable_invoice_fkey"
+            columns: ["invoice_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "accounts_receivable_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "accounts_receivable_client_id_fkey"
             columns: ["client_id"]
@@ -1429,6 +1566,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_company: { Args: { p_company: string }; Returns: boolean }
+      cancel_invoice: { Args: { p_id: string }; Returns: undefined }
+      create_invoice: {
+        Args: { p_installments: Json; p_invoice: Json }
+        Returns: string
+      }
       current_user_role: { Args: never; Returns: string }
     }
     Enums: {

@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import type { ReceivableRow, ReceivableStatus, ClientRow, EventRow } from "@/lib/types";
 import { formatDate, formatCurrency } from "@/lib/utils";
+import { hojeManaus } from "@/lib/financeiro";
+import CompanyPicker, { useCompany } from "@/components/admin/CompanyPicker";
 import Modal from "@/components/admin/Modal";
 import { ToastProvider, useToast } from "@/components/admin/Toast";
 
@@ -13,7 +15,7 @@ const emptyForm: Partial<ReceivableRow> = {
   client_id: null,
   event_id: null,
   amount: 0,
-  due_date: new Date().toISOString().slice(0, 10),
+  due_date: hojeManaus(),
   received_date: null,
   status: "pendente",
   payment_method: "",
@@ -21,7 +23,7 @@ const emptyForm: Partial<ReceivableRow> = {
 };
 
 function isOverdue(item: ReceivableRow) {
-  return item.status === "pendente" && item.due_date < new Date().toISOString().slice(0, 10);
+  return item.status === "pendente" && item.due_date < hojeManaus();
 }
 
 function displayStatus(item: ReceivableRow): { key: string; label: string } {
@@ -40,15 +42,24 @@ function ContasAReceberPageContent() {
   const [form, setForm] = useState<Partial<ReceivableRow> | null>(null);
   const [saving, setSaving] = useState(false);
   const supabase = createClient();
+  const empresa = useCompany();
+  const { companyId } = empresa;
+  // Clientes, fornecedores, colaboradores e eventos cadastrados são da LP.
+  const ehLp = companyId === "lp";
+  const pedido = useRef(0);
   const toast = useToast();
 
   async function load() {
+    if (!companyId) return;
+    const atual = ++pedido.current;
     setLoading(true);
     const [receivableRes, clientsRes, eventsRes] = await Promise.all([
-      supabase.from("accounts_receivable").select("*").order("due_date", { ascending: true }),
+      supabase.from("accounts_receivable").select("*").eq("company_id", companyId).order("due_date", { ascending: true }),
       supabase.from("clients").select("*").order("name", { ascending: true }),
       supabase.from("events").select("*").order("title", { ascending: true }),
     ]);
+    if (atual !== pedido.current) return; // trocou de empresa enquanto carregava
+    if (receivableRes.error) toast.error(receivableRes.error.message);
     setItems((receivableRes.data as ReceivableRow[]) ?? []);
     setClients((clientsRes.data as ClientRow[]) ?? []);
     setEvents((eventsRes.data as EventRow[]) ?? []);
@@ -56,9 +67,10 @@ function ContasAReceberPageContent() {
   }
 
   useEffect(() => {
+    setItems([]);
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [companyId]);
 
   const filtered = useMemo(() => {
     if (filter === "todos") return items;
@@ -74,16 +86,17 @@ function ContasAReceberPageContent() {
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!form) return;
+    if (!form || !companyId) return;
     setSaving(true);
     const payload = { ...form };
+    if (payload.status === "recebido" && !payload.received_date) payload.received_date = hojeManaus();
     const { id, ...rest } = payload;
 
     const { error } = id
       ? await supabase.from("accounts_receivable").update(rest).eq("id", id)
       : await supabase
           .from("accounts_receivable")
-          .insert({ ...rest, description: rest.description!, amount: rest.amount!, due_date: rest.due_date! });
+          .insert({ ...rest, company_id: companyId, description: rest.description!, amount: rest.amount!, due_date: rest.due_date! });
 
     setSaving(false);
     if (error) {
@@ -98,7 +111,7 @@ function ContasAReceberPageContent() {
   async function markReceived(item: ReceivableRow) {
     const { error } = await supabase
       .from("accounts_receivable")
-      .update({ status: "recebido", received_date: new Date().toISOString().slice(0, 10) })
+      .update({ status: "recebido", received_date: hojeManaus() })
       .eq("id", item.id);
     if (error) {
       toast.error(error.message);
@@ -124,12 +137,14 @@ function ContasAReceberPageContent() {
       <div className="admin-topbar">
         <div>
           <h1>Contas a Receber</h1>
-          <p>Recebimentos de clientes por evento</p>
+          <p>Recebimentos de clientes, inclusive das notas fiscais</p>
         </div>
-        <button className="admin-btn admin-btn-gold" onClick={() => setForm(emptyForm)}>
+        <button className="admin-btn admin-btn-gold" disabled={!companyId} onClick={() => setForm(emptyForm)}>
           + Nova conta
         </button>
       </div>
+
+      <CompanyPicker state={empresa} />
 
       <div className="admin-card">
         <div className="admin-filters-bar">
@@ -147,7 +162,7 @@ function ContasAReceberPageContent() {
               <tr>
                 <th>Descrição</th>
                 <th>Cliente</th>
-                <th>Evento</th>
+                {ehLp && <th>Evento</th>}
                 <th>Vencimento</th>
                 <th>Valor</th>
                 <th>Status</th>
@@ -165,8 +180,8 @@ function ContasAReceberPageContent() {
                     transition={{ duration: 0.25, delay: i * 0.03, ease: [0.16, 0.84, 0.36, 1] }}
                   >
                     <td>{item.description}</td>
-                    <td>{clientName(item.client_id)}</td>
-                    <td>{eventTitle(item.event_id)}</td>
+                    <td>{item.client_id ? clientName(item.client_id) : item.counterparty || "—"}</td>
+                    {ehLp && <td>{eventTitle(item.event_id)}</td>}
                     <td>{formatDate(item.due_date)}</td>
                     <td>{formatCurrency(item.amount)}</td>
                     <td>
@@ -181,9 +196,12 @@ function ContasAReceberPageContent() {
                       <button className="admin-btn admin-btn-line admin-btn-sm" onClick={() => setForm(item)}>
                         Editar
                       </button>
-                      <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => remove(item.id)}>
-                        Apagar
-                      </button>
+                      {/* Parcela de nota só sai apagando ou cancelando a nota, para os totais baterem. */}
+                      {!item.invoice_id && (
+                        <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => remove(item.id)}>
+                          Apagar
+                        </button>
+                      )}
                     </td>
                   </motion.tr>
                 );
@@ -215,6 +233,8 @@ function ContasAReceberPageContent() {
                   min={0}
                   step="0.01"
                   required
+                  disabled={!!form.invoice_id}
+                  title={form.invoice_id ? "Valor definido pela nota fiscal" : undefined}
                   value={form.amount ?? 0}
                   onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })}
                 />
@@ -230,38 +250,50 @@ function ContasAReceberPageContent() {
                 />
               </div>
             </div>
-            <div className="field-row">
+            {ehLp && (
+              <div className="field-row">
+                <div className="field-group">
+                  <label className="field-label">Cliente</label>
+                  <select
+                    className="field-select"
+                    value={form.client_id ?? ""}
+                    onChange={(e) => setForm({ ...form, client_id: e.target.value || null })}
+                  >
+                    <option value="">—</option>
+                    {clients.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field-group">
+                  <label className="field-label">Evento</label>
+                  <select
+                    className="field-select"
+                    value={form.event_id ?? ""}
+                    onChange={(e) => setForm({ ...form, event_id: e.target.value || null })}
+                  >
+                    <option value="">—</option>
+                    {events.map((ev) => (
+                      <option key={ev.id} value={ev.id}>
+                        {ev.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+            {!ehLp && (
               <div className="field-group">
                 <label className="field-label">Cliente</label>
-                <select
-                  className="field-select"
-                  value={form.client_id ?? ""}
-                  onChange={(e) => setForm({ ...form, client_id: e.target.value || null })}
-                >
-                  <option value="">—</option>
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <input
+                  className="field-input"
+                  value={form.counterparty ?? ""}
+                  onChange={(e) => setForm({ ...form, counterparty: e.target.value })}
+                />
               </div>
-              <div className="field-group">
-                <label className="field-label">Evento</label>
-                <select
-                  className="field-select"
-                  value={form.event_id ?? ""}
-                  onChange={(e) => setForm({ ...form, event_id: e.target.value || null })}
-                >
-                  <option value="">—</option>
-                  {events.map((ev) => (
-                    <option key={ev.id} value={ev.id}>
-                      {ev.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            )}
             <div className="field-row">
               <div className="field-group">
                 <label className="field-label">Status</label>

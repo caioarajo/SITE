@@ -140,6 +140,17 @@ sobre agenda e finanças. Ao abrir, mostra um resumo do dia calculado direto do 
 - **Pendências:** `event_suppliers` ainda não aparece nas telas de evento (só pelo assistente). Integração oficial com WhatsApp e
   Instagram (webhook da Meta) é a fase 3; por enquanto as conversas entram coladas ou exportadas.
 
+## Financeiro por empresa e notas fiscais
+
+O financeiro do painel controla três empresas (LP, W2 e Tacacaria), sempre separadas. Schema em `supabase/migrations/0021_empresas_notas_fiscais.sql`.
+
+- **Seletor:** `components/admin/CompanyPicker.tsx`, em Contas a Pagar, Contas a Receber, Notas Fiscais e na aba Financeiro do dashboard. A aba Geral e o assistente usam só a LP.
+- **Acesso:** `can_access_company()` no RLS. `admin` vê todas; `usuario_avancado` só as empresas com `companies.staff_access = true` (hoje, a LP).
+- **Notas:** `/admin/financeiro/notas-fiscais` registra notas já emitidas fora do painel (não emite). A nota cria as parcelas em `accounts_receivable` (`invoice_id`) pela função `create_invoice`; a situação é calculada em `lib/financeiro.ts`, nunca gravada.
+- **Cadastros:** clientes, fornecedores e eventos são da LP. Nas outras empresas o nome é livre (`counterparty`).
+- **Arquivos:** bucket privado `notas-fiscais`, em `<empresa>/<nota>/`.
+- **Pendência:** o leitor de XML foi testado só com exemplos montados, não com uma nota real.
+
 ## Identidade visual (não mexer sem pedido explícito)
 
 Paleta de cores (definida em `:root` no `globals.css`):

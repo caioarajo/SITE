@@ -83,6 +83,12 @@ export type ReceivableRow = Omit<Tables["accounts_receivable"]["Row"], "status">
   status: ReceivableStatus;
 };
 
+export type CompanyRow = Tables["companies"]["Row"];
+
+export type InvoiceRow = Omit<Tables["invoices"]["Row"], "status"> & {
+  status: "emitida" | "cancelada";
+};
+
 export type GuestListRow = Tables["guest_lists"]["Row"];
 
 export type GuestRow = Omit<Tables["guests"]["Row"], "rsvp_status"> & {
