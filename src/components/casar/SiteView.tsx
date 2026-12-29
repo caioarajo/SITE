@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import type { HeroLayout } from "@/lib/casar/themes";
 import { brl, coupleNames, formatDate, paletteOf, safeUrl, sectionLabel, youtubeId, type GiftItem, type PublicMessage, type PublicSiteData, type SectionId, type Venue } from "@/lib/casar/types";
+import InviteSeal from "@/components/site/lacre/InviteSeal";
 import { api, Icon } from "./ui";
 
 /** Variáveis de cor e fonte do tema: valem para o site inteiro e para as miniaturas. */
@@ -662,6 +663,8 @@ export default function SiteView({ slug, data, messages, preview = false, narrow
   const tracks = data.music.tracks.map(youtubeId).filter(Boolean);
   const [musicOn, setMusicOn] = useState(data.music.autoplay);
   const [sliderDone, setSliderDone] = useState(false);
+  // com o convite lacrado, música e slide só começam depois que ele é aberto
+  const [opened, setOpened] = useState(preview || !data.intro.seal);
   const on = data.sections;
   const slider = data.intro.slider;
   const hideSlider = () => setSliderDone(true);
@@ -780,14 +783,25 @@ export default function SiteView({ slug, data, messages, preview = false, narrow
           <button type="button" className="ls-music-btn" aria-pressed={musicOn} aria-label={musicOn ? "Parar música" : "Tocar música"} onClick={() => setMusicOn(!musicOn)}>
             <Icon name={musicOn ? "close" : "music"} />
           </button>
-          {musicOn && (
+          {musicOn && opened && (
             <iframe title="Música do casal" width="1" height="1" allow="autoplay" src={`https://www.youtube-nocookie.com/embed/${tracks[0]}?autoplay=1&loop=1&playlist=${tracks.join(",")}`} />
           )}
         </div>
       )}
 
-      {slider.enabled && slider.photos.length > 0 && !preview && !sliderDone && (
+      {slider.enabled && slider.photos.length > 0 && !preview && opened && !sliderDone && (
         <IntroSlider photos={slider.photos} seconds={slider.seconds} onDone={hideSlider} />
+      )}
+
+      {!opened && (
+        <InviteSeal
+          names={coupleNames(data)}
+          date={[data.wedding.date && formatDate(data.wedding.date), data.wedding.city].filter(Boolean).join("  •  ")}
+          wax={paletteOf(data).palette.primary}
+          font={data.theme.font || theme.display}
+          storageKey={`lp-casar-convite-${slug}`}
+          onOpen={() => setOpened(true)}
+        />
       )}
     </div>
   );

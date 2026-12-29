@@ -2024,3 +2024,44 @@
   .assistente-conversa-btn{ height:42px; font-size:14px; }
   .assistente-ouvir{ font-size:13.5px; padding:4px 0; }
 }
+
+/* ---------- Lacre de cera (components/site/lacre) ---------- */
+.seal-canvas canvas{display:block; width:100%; height:100%;}
+:is(.seal-screen,.invite-seal) .seal-canvas{position:relative; pointer-events:none;}
+:is(.seal-screen,.invite-seal) .seal-canvas canvas{position:absolute; left:0; bottom:0; height:130%;}
+.seal-screen{
+  position:fixed; inset:0; z-index:200;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:20px; outline:none; color:var(--cream); text-align:center;
+  background:radial-gradient(ellipse at 50% 38%, #2a4579 0%, var(--navy) 48%, var(--navy-deep) 100%);
+  animation:seal-in .3s ease both;
+}
+.seal-screen .seal-canvas{width:min(100%, 760px); height:min(62vh, 600px); height:min(62svh, 600px);}
+.seal-text{position:relative;}
+.seal-title{margin:0; font-family:'Playfair Display', serif; font-style:italic; font-size:clamp(24px, 4vw, 34px);}
+.seal-actions{min-height:136px; opacity:0; transform:translateY(8px); transition:opacity .4s ease, transform .4s ease;}
+.seal-actions.is-on{opacity:1; transform:none;}
+.seal-actions p{margin:8px 0 18px; font-size:16px; color:rgba(250,246,239,.8);}
+.seal-back{display:block; margin:10px auto 0; padding:10px 14px; border:0; background:none; color:rgba(250,246,239,.75); font:400 14px 'Jost', sans-serif; text-decoration:underline; text-underline-offset:4px; cursor:pointer;}
+.seal-back:hover{color:var(--cream);}
+@keyframes seal-in{from{opacity:0;} to{opacity:1;}}
+.supplier-sealed{display:flex; flex-direction:column; align-items:center; gap:4px;}
+.supplier-sealed .seal-canvas{width:230px; height:230px;}
+
+/* Convite lacrado do site dos noivos: usa as cores do tema (--s-*) */
+.invite-seal{
+  position:fixed; inset:0; z-index:80;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  padding:24px 16px; text-align:center; color:var(--s-text);
+  background:radial-gradient(ellipse at 50% 45%, var(--s-bg) 0%, var(--s-accent) 100%);
+  transition:opacity .7s ease;
+}
+.invite-seal.is-leaving{opacity:0; pointer-events:none;}
+.invite-names{margin:0; font-size:clamp(30px, 6vw, 52px); line-height:1.15; transition:opacity .4s ease;}
+.invite-open{width:min(100%, 780px); height:min(58vh, 600px); height:min(58svh, 600px); padding:0; border:0; background:none; cursor:pointer; border-radius:12px;}
+.invite-open:disabled{cursor:default;}
+.invite-open:focus-visible{outline:2px solid var(--s-primary); outline-offset:-8px;}
+.invite-open .seal-canvas{width:100%; height:100%;}
+.invite-hint{margin:0; font:400 17px 'Jost', sans-serif; transition:opacity .3s ease;}
+.invite-skip{padding:12px 14px; border:0; background:none; color:inherit; opacity:.75; font:400 14px 'Jost', sans-serif; text-decoration:underline; text-underline-offset:4px; cursor:pointer;}
+.invite-seal.is-loading .invite-hint,.invite-seal:is(.is-opening,.is-leaving) :is(.invite-names,.invite-hint,.invite-skip){opacity:0;}

@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import InviteSeal from "@/components/site/lacre/InviteSeal";
 import { FONT_OPTIONS, THEMES, themeById } from "@/lib/casar/themes";
-import { paletteOf, SECTION_LABELS, youtubeId, type CustomSection, type SectionId, type Venue } from "@/lib/casar/types";
+import { coupleNames, formatDate, paletteOf, SECTION_LABELS, youtubeId, type CustomSection, type SectionId, type Venue } from "@/lib/casar/types";
 import type { PanelProps } from "../Editor";
+import { themeStyle } from "../SiteView";
 import { Field, Icon, ImageField, newId, TextArea, Toggle } from "../ui";
 
 export function ThemePanel({ data, update }: PanelProps) {
@@ -99,6 +102,7 @@ export function IntroPanel({ data, update }: PanelProps) {
   const setIntro = (patch: Partial<PanelProps["data"]["intro"]>) => update((d) => ({ ...d, intro: { ...d.intro, ...patch } }));
   const setSlider = (patch: Partial<PanelProps["data"]["intro"]["slider"]>) => setIntro({ slider: { ...data.intro.slider, ...patch } });
   const gallery = [data.intro.gallery[0] ?? "", data.intro.gallery[1] ?? ""];
+  const [showSeal, setShowSeal] = useState(false);
   return (
     <>
       <ImageField label="Foto principal (computador)" value={data.intro.heroImage} onChange={(heroImage) => setIntro({ heroImage })} />
@@ -117,6 +121,24 @@ export function IntroPanel({ data, update }: PanelProps) {
           }}
         />
       ))}
+
+      <h3 className="lc-panel-h3">Convite lacrado</h3>
+      <p className="lc-muted">O convidado recebe um envelope com lacre de cera na cor do tema. Ao tocar, o lacre se rompe e o site aparece.</p>
+      <Toggle label="Abrir o site com o convite lacrado" checked={data.intro.seal} onChange={(seal) => setIntro({ seal })} />
+      {data.intro.seal && (
+        <button type="button" className="lc-btn lc-btn-ghost lc-btn-sm" onClick={() => setShowSeal(true)}>Ver como fica</button>
+      )}
+      {showSeal && createPortal(
+        <InviteSeal
+          names={coupleNames(data)}
+          date={[data.wedding.date && formatDate(data.wedding.date), data.wedding.city].filter(Boolean).join("  •  ")}
+          wax={paletteOf(data).palette.primary}
+          font={data.theme.font || themeById(data.theme.id).display}
+          style={themeStyle(data)}
+          onOpen={() => setShowSeal(false)}
+        />,
+        document.body,
+      )}
 
       <h3 className="lc-panel-h3">Slide de fotos na abertura</h3>
       <p className="lc-muted">Aparece toda vez que o site é aberto, e o convidado pode pular.</p>
