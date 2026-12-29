@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital%2Cwght@0%2C500;0%2C600;1%2C500;1%2C600&family=Cormorant+Garamond:ital%2Cwght@0%2C500;1%2C500;1%2C600&family=Jost:wght@300;400;500;600&display=swap');
 
 
   :root{
@@ -251,7 +251,7 @@
     align-items:center;
     overflow:hidden;
     padding-top:120px;
-    padding-bottom:70px;
+    padding-bottom:104px; /* espaço do "Role para saber mais" */
   }
   .hero .wrap{
     display:grid;
@@ -264,12 +264,13 @@
   .hero-eyebrow{color:var(--gold); }
   .hero h1{
     margin-top:22px;
-    font-size:clamp(38px, 5vw, 64px);
+    font-size:clamp(38px, 4.8vw, 61px); /* "cuidado com carinho." cabe em uma linha */
     line-height:1.08;
     font-style:italic;
     font-weight:500;
     color:var(--cream);
   }
+  @media (max-width:460px){ .hero h1{font-size:calc((100vw - 42px) / 9.4);} }
   .hero h1 em{
     display:block;
     font-style:italic;
