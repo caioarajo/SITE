@@ -115,7 +115,7 @@ convidados abrem `/lp-casar/[slug]`. Schema em `supabase/migrations/0019_lp_casa
 - **Logos:** `public/logo-*.svg` são vetores: o símbolo foi vetorizado do PNG original e o nome da assessoria recriado em Inter Light, parecido com o original.
 - **Papelaria:** fundos em `public/images/casar/papelaria`, com fontes SVG editáveis em `design/papelaria`. O texto entra por cima, no canvas (`panels/other.tsx`).
 - **Temas:** a identidade de cada um fica nas classes `.t-<id>` de `lp-casar.css`.
-- **Fontes:** `@import` com vírgula na URL é descartado pelo compilador sem aviso; usar `%2C`. Ver `lp-casar.css`.
+- **Fontes:** `@import` com vírgula na URL é descartado pelo compilador sem aviso; usar `%2C`. Vale para `globals.css` (site e painel) e `lp-casar.css`.
 - **Redefinir senha (Supabase):** o e-mail aponta para `/api/casar/auth/callback`, que precisa estar nas Redirect URLs do projeto Supabase.
 - **E-mails:** só saem com `RESEND_API_KEY` e `LP_CASAR_EMAIL_FROM` configurados. Sem isso, os avisos ficam só no painel (números nos menus).
 - **Fora de propósito:** cartão, boleto, saldo real, taxas, shopping/cashback, cartão postal físico e venda de domínio pelo site dependem de contrato com intermediador, gráfica ou registrador. Não simular esses recursos.
