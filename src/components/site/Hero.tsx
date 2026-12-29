@@ -3,6 +3,7 @@
 import { motion, useMotionValue, useSpring, useTransform, type Variants } from "framer-motion";
 import type { MouseEvent } from "react";
 import { captureWhatsappClick } from "@/lib/captureWhatsappClick";
+import PetalMonogram from "./petalas/PetalMonogram";
 
 const container: Variants = {
   hidden: {},
@@ -112,7 +113,11 @@ export default function Hero({ heroPhotoSrc, whatsappNumber }: { heroPhotoSrc: s
         mouseY={mouseY}
       />
 
+      <PetalMonogram />
+
       <div className="wrap">
+        {/* no celular, o monograma de pétalas fica aqui, acima do título */}
+        <div className="hero-mono" aria-hidden="true" />
         <motion.div className="hero-copy" variants={container} initial="hidden" animate="show">
           <motion.div variants={item} className="eyebrow hero-eyebrow">
             <span className="spark">
