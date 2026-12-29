@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Lacre, { canSeal, loadSeal } from "./lacre/Lacre";
 
 export default function SupplierConfirmButton({ token, alreadyConfirmed }: { token: string; alreadyConfirmed: boolean }) {
   const [confirmed, setConfirmed] = useState(alreadyConfirmed);
+  // o lacre só carimba quando a confirmação acabou de acontecer
+  const [seal, setSeal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!alreadyConfirmed && canSeal()) void loadSeal().catch(() => {});
+  }, [alreadyConfirmed]);
 
   async function confirm() {
     setLoading(true);
@@ -13,6 +20,7 @@ export default function SupplierConfirmButton({ token, alreadyConfirmed }: { tok
     try {
       const res = await fetch(`/api/convite-fornecedor/${token}/confirmar`, { method: "POST" });
       if (!res.ok) throw new Error("Não foi possível confirmar agora.");
+      setSeal(canSeal());
       setConfirmed(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao confirmar.");
@@ -23,8 +31,11 @@ export default function SupplierConfirmButton({ token, alreadyConfirmed }: { tok
 
   if (confirmed) {
     return (
-      <div className="status-badge status-confirmado" style={{ fontSize: 14, padding: "10px 18px" }}>
-        Presença confirmada
+      <div className={seal ? "supplier-sealed" : undefined} role="status">
+        {seal && <Lacre className="seal-canvas" mode="selo" onFail={() => setSeal(false)} />}
+        <div className="status-badge status-confirmado" style={{ fontSize: 14, padding: "10px 18px" }}>
+          Presença confirmada
+        </div>
       </div>
     );
   }

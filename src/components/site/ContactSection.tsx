@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Reveal from "./Reveal";
 import DatePickerField from "./DatePickerField";
+import { canSeal, loadSeal } from "./lacre/Lacre";
+import SealSending from "./lacre/SealSending";
 
 interface Settings {
   phone: string;
@@ -33,10 +35,18 @@ export default function ContactSection({
   const [eventType, setEventType] = useState("Casamento");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  // lacre de cera: aparece enquanto o pedido é salvo e antes de o WhatsApp abrir
+  const [sealing, setSealing] = useState(false);
+  const [sealedUrl, setSealedUrl] = useState<string | null>(null);
+  const sealed = useRef<() => void>(() => {});
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setStatus("sending");
+    setSealedUrl(null);
+    const animate = canSeal();
+    const animation = animate ? new Promise<void>((resolve) => (sealed.current = resolve)) : null;
+    setSealing(animate);
 
     try {
       const supabase = createClient();
@@ -49,8 +59,6 @@ export default function ContactSection({
 
       if (error) throw error;
 
-      setStatus("sent");
-
       let text = `Olá, Lia! Meu nome é ${name || "—"}.`;
       text += ` Tenho interesse em assessoria para um evento do tipo: ${eventType}.`;
       if (eventDate) {
@@ -60,9 +68,16 @@ export default function ContactSection({
       if (message) text += ` Detalhes: ${message}`;
 
       const url = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank", "noopener");
+      await animation;
+      setSealedUrl(url);
+      setStatus("sent");
+      // alguns celulares bloqueiam nova aba depois de uma espera: aí o WhatsApp abre na própria aba
+      const tab = window.open(url, "_blank");
+      if (tab) tab.opener = null;
+      else window.location.assign(url);
     } catch (err) {
       console.error(err);
+      setSealing(false);
       setStatus("error");
     }
   }
@@ -125,7 +140,7 @@ export default function ContactSection({
             </a>
           </div>
 
-          <form className="inquiry-form" onSubmit={handleSubmit}>
+          <form className="inquiry-form" onSubmit={handleSubmit} onFocus={() => canSeal() && void loadSeal().catch(() => {})}>
             <div className="row">
               <div className="field">
                 <label htmlFor="f-name">Seu nome</label>
@@ -182,6 +197,18 @@ export default function ContactSection({
               </p>
             )}
           </form>
+          {sealing && (
+            <SealSending
+              letter={{
+                top: "Para Lia Pontes",
+                title: name.trim() || "Seu evento",
+                bottom: [eventType, eventDate && eventDate.split("-").reverse().join("/")].filter(Boolean).join("  •  "),
+              }}
+              whatsappUrl={sealedUrl}
+              onSealed={() => sealed.current()}
+              onClose={() => setSealing(false)}
+            />
+          )}
         </div>
       </Reveal>
     </section>

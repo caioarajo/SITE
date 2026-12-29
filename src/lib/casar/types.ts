@@ -35,6 +35,8 @@ export type SiteData = {
     heroImageMobile: string;
     gallery: string[];
     slider: { enabled: boolean; photos: string[]; seconds: number };
+    /** Abre o site com um envelope lacrado, que o convidado rompe. */
+    seal: boolean;
   };
   sections: Record<SectionId, boolean>;
   /** Ordem do menu e do site: ids de SectionId e de customSections. */
@@ -218,6 +220,7 @@ export function defaultSiteData(): SiteData {
       heroImageMobile: "",
       gallery: [],
       slider: { enabled: false, photos: [], seconds: 4 },
+      seal: false,
     },
     sections: { about: true, gallery: true, padrinhos: true, ceremony: true, party: true, dresscode: true, lodging: true, gifts: true, rsvp: true, mural: true },
     sectionOrder: [...SECTION_ORDER],
@@ -270,6 +273,7 @@ export function normalizeData(raw: unknown): SiteData {
       ...value.intro,
       gallery: list(value.intro?.gallery, 3),
       slider: { ...base.intro.slider, ...value.intro?.slider, photos: list(value.intro?.slider?.photos, 12) },
+      seal: value.intro?.seal === true,
     },
     sections: { ...base.sections, ...value.sections },
     sectionOrder: mergeOrder(value.sectionOrder, value.customSections),

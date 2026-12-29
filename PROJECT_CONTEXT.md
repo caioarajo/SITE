@@ -78,6 +78,16 @@ Escolhida pelo cliente em 12/2026: pétalas formam o monograma da LP na abertura
 - **Sem 3D:** com "reduzir movimento", sem WebGL, erro ou demora acima de 7s, a classe `sem-petalas` devolve a abertura antiga.
 - **Para remover:** apagar a pasta, `<PetalMonogram />` e `.hero-mono` em `Hero.tsx`, as regras `petalas` em `globals.css` e o pacote `three`.
 
+## Lacre de cera 3D
+
+Usado só em momentos de confirmação (não repetir em cartões nem na abertura). Código em `components/site/lacre/`; o monograma vem de `petalas/monograma.ts`.
+
+- **Formulário de contato** (`SealSending`, modo `envio`): o pedido é salvo enquanto a carta é lacrada, e o WhatsApp abre em seguida. Se salvar falhar, a tela fecha e o erro aparece.
+  Se o navegador bloquear a nova aba, o WhatsApp abre na própria aba.
+- **Site dos noivos** (`InviteSeal`, modo `convite`): opção `intro.seal`, desligada por padrão, em Aparência › Editar introdução. A cera usa a cor do tema. Aparece uma vez por visita.
+- **Convite do fornecedor** (modo `selo`): carimba só quando a confirmação acaba de ser gravada.
+- **Sem 3D** (reduzir movimento, sem WebGL, erro ou demora acima de 5s): tudo segue direto, sem animação.
+
 ## LP Memórias (fotos dos convidados no telão)
 
 Serviço vendido em `/lp-memorias` (com `noindex` e sem link no menu público, por decisão
