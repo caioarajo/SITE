@@ -68,6 +68,16 @@ exclusivo de `admin`.
   formulário mas ainda não tem área própria (cai em `/admin/sem-acesso`): este app não
   tem hoje nenhum dado "por cliente" (leads são só formulário de contato, não contas).
 
+## Abertura com pétalas 3D
+
+Escolhida pelo cliente em 12/2026: pétalas formam o monograma da LP na abertura e se soltam ao rolar ou tocar.
+
+- **Código:** `components/site/petalas/` (`scene.ts` em Three.js, `monograma.ts` com o desenho suavizado de `logo-icon-navy.svg`).
+- **Foto dos noivos:** continua no arco. Em telas acima de 940px fica escondida enquanto o monograma está formado; a variável `--foto` (0 a 1), escrita pela cena, revela a foto.
+  No celular o monograma fica acima do título (`.hero-mono`) e a foto não muda.
+- **Sem 3D:** com "reduzir movimento", sem WebGL, erro ou demora acima de 7s, a classe `sem-petalas` devolve a abertura antiga.
+- **Para remover:** apagar a pasta, `<PetalMonogram />` e `.hero-mono` em `Hero.tsx`, as regras `petalas` em `globals.css` e o pacote `three`.
+
 ## LP Memórias (fotos dos convidados no telão)
 
 Serviço vendido em `/lp-memorias` (com `noindex` e sem link no menu público, por decisão
