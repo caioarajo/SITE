@@ -92,7 +92,7 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </section>
 
       {/* 3. O problema */}
-      <section className="fv-narrow fv-wine">
+      <section className="fv-narrow fv-navy">
         <div className="wrap fv-lost">
           <Reveal className="fv-text">
             <Eyebrow>O que se perde</Eyebrow>
@@ -193,7 +193,7 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </section>
 
       {/* 8. Valor */}
-      <section className="fv-narrow fv-wine">
+      <section className="fv-narrow fv-navy">
         <div className="wrap fv-years">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/memorias/demo-pista.webp" alt="Noivos comemoram com os convidados sob um varal de luzes" loading="lazy" />

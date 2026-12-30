@@ -10,18 +10,18 @@
 .fv-ribbon{padding:9px 16px; background:var(--navy); color:var(--cream); text-align:center; font-size:13px;}
 .fv-ribbon strong{font-weight:500;}
 
-/* Clima de festa à noite: azul-noite com luzes desfocadas, vinho e champanhe */
-.fv{--ivory:#fffaf2; --wine:#5a1c30; --gold-ink:#7d5626; --taupe-deep:#6b5a48; background:#fbf3e6;}
+/* Clima de festa à noite: azul-noite com luzes desfocadas, azul-marinho da marca e champanhe */
+.fv{--ivory:#fffaf2; --gold-ink:#7d5626; --taupe-deep:#6b5a48; background:#fbf3e6;}
 .fv .fv-alt,.fv .faq{background:#f6ead7;}
 .fv .fv-champagne{background:linear-gradient(170deg, #f0dfc3 0, #ead3b0 100%);}
 .fv .eyebrow,.fv-kicker{color:var(--gold-ink);}
-.fv-night,.fv-wine{position:relative; isolation:isolate; overflow:clip; color:var(--cream);}
+.fv-night,.fv-navy{position:relative; isolation:isolate; overflow:clip; color:var(--cream);}
 .fv .fv-night{background:linear-gradient(160deg, #1b2f5a 0, #101d3b 48%, #0b1429 100%);}
-.fv .fv-wine{background:linear-gradient(150deg, #6d2540 0, var(--wine) 45%, #3c1122 100%);}
-.fv .fv-night h1,.fv .fv-night h2.serif,.fv .fv-wine h2.serif,.fv-wine .fv-text strong{color:var(--cream);}
-.fv .fv-night .eyebrow,.fv .fv-wine .eyebrow,.fv-challenge .fv-kicker{color:#e3bf85;}
-.fv-wine .fv-text p{color:rgba(250,246,239,.88);}
-.fv-night::before,.fv-wine::before{
+.fv .fv-navy{background:linear-gradient(150deg, #26427a 0, var(--navy) 50%, #132343 100%);}
+.fv .fv-night h1,.fv .fv-night h2.serif,.fv .fv-navy h2.serif,.fv-navy .fv-text strong{color:var(--cream);}
+.fv .fv-night .eyebrow,.fv .fv-navy .eyebrow,.fv-challenge .fv-kicker{color:#e3bf85;}
+.fv-navy .fv-text p{color:rgba(250,246,239,.88);}
+.fv-night::before,.fv-navy::before{
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
   --b:rgba(240,196,120,.30); --c:rgba(255,222,165,.20); --d:rgba(226,150,110,.20);
   background:
@@ -38,7 +38,7 @@
     radial-gradient(circle at 88% 93%, var(--b) 0 24px, transparent 33px);
   opacity:.62;
 }
-.fv-wine::before{opacity:.4;}
+.fv-navy::before{opacity:.4;}
 
 /* Polaroids dos convidados */
 .fv-lost{display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); gap:48px; align-items:center;}
@@ -204,7 +204,7 @@
 /* Funcionalidades */
 .fv-highlights{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px;}
 .fv-highlights li{padding:26px 24px; border:1px solid var(--line); border-radius:10px; background:var(--ivory);}
-.fv-highlights svg{flex:none; width:46px; height:46px; margin-bottom:16px; padding:11px; border-radius:50%; background:var(--wine); fill:none; stroke:#f0cf98; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;}
+.fv-highlights svg{flex:none; width:46px; height:46px; margin-bottom:16px; padding:11px; border-radius:50%; background:var(--navy); fill:none; stroke:#f0cf98; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;}
 .fv-highlights h3{font-size:18px; font-weight:500; line-height:1.3; color:var(--navy);}
 .fv-highlights p{margin-top:5px; color:#5b4f42;}
 .fv-more{margin-top:28px; text-align:center;}
@@ -288,7 +288,7 @@
   .fv-hero-grid{gap:32px;}
   .fv-lost,.fv-years{gap:40px;}
   .fv-night::before{opacity:.36;}
-  .fv-wine::before{opacity:.26;}
+  .fv-navy::before{opacity:.26;}
   .fv-polaroids{width:100%; max-width:440px; height:min(112vw, 480px); margin:0 auto;}
   .fv-years > img{max-width:440px; max-height:300px; margin:0 auto;}
   .fv-topbar{margin-bottom:24px;}

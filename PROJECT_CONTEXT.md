@@ -104,7 +104,7 @@ Um convite de papel se abre em duas portas e o celular com o site do casal sobe 
 
 ## Visual da página da LP Memórias
 
-Pedido do cliente (12/2026): menos texto e creme, mais clima de festa. Cores em `lp-memorias.css`: `fv-night` (azul-noite), `fv-wine` (vinho), com luzes desfocadas em CSS, e `fv-champagne`.
+Pedido do cliente (12/2026): menos texto e creme, mais clima de festa. Cores em `lp-memorias.css`: `fv-night` (azul-noite), `fv-navy` (azul-marinho da marca), com luzes desfocadas em CSS, e `fv-champagne`. Vinho foi testado e recusado pelo cliente.
 
 - **Funcionalidades:** 6 destaques (`HIGHLIGHTS`); a lista completa (`FEATURE_GROUPS`) abre em "Ver todas".
 - **Demonstração:** o telão já abre com 3 fotos, e um toque envia direto. "Aprovar antes de exibir" mostra a moderação.
