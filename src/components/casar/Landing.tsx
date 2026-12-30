@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { THEMES } from "@/lib/casar/themes";
 import { defaultSiteData, toPublicData } from "@/lib/casar/types";
+import PaperInvite from "./convite/PaperInvite";
 import { Countdown, SiteHero, themeStyle } from "./SiteView";
 import ThemeCard from "./ThemeCard";
 import { Icon, Logo } from "./ui";
@@ -81,6 +82,7 @@ export default function Landing({ whatsapp }: { whatsapp: string }) {
         <div className="lc-land-hero-art" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/casar/art-3.jpg" alt="" />
+          <PaperInvite />
           <div className="lc-phone lc-land-phone">
             <div className="lc-mini lc-mini-phone">
               <div className="ls-root is-oval t-jardim is-mini is-narrow" style={themeStyle(preview)}>

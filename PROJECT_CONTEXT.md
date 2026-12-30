@@ -88,6 +88,15 @@ Usado só em momentos de confirmação (não repetir em cartões nem na abertura
 - **Convite do fornecedor** (modo `selo`): carimba só quando a confirmação acaba de ser gravada.
 - **Sem 3D** (reduzir movimento, sem WebGL, erro ou demora acima de 5s): tudo segue direto, sem animação.
 
+## Convite em 3D na abertura da LP Casar
+
+Um convite de papel se abre em duas portas e o celular com o site do casal sobe de um bolso. Código em `components/casar/convite/`.
+
+- **Celular:** continua sendo a miniatura em HTML (`.lc-land-phone`); a cena só o move e o recorta na borda do bolso.
+- **Capa:** usa `papelaria/requinte.jpg`. O que é dourado no desenho vira metal automaticamente.
+- **Quando toca:** uma vez, quando a área do convite aparece; clique ou toque fecha e abre de novo. Parada, não gasta bateria.
+- **Sem 3D** (reduzir movimento, sem WebGL ou erro): fica a foto com o celular ao lado.
+
 ## Fotos em 3D na abertura da LP Memórias
 
 O telão da abertura se desfaz em fotos dos convidados, que flutuam e voltam a formar a foto grande. Código em `components/site/lpMemorias/fotos/`.
