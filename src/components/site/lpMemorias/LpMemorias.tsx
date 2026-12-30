@@ -144,7 +144,7 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </section>
 
       {/* 5. Como funciona */}
-      <section id="como-funciona" className="fv-narrow fv-champagne">
+      <section id="como-funciona" className="fv-narrow fv-mist">
         <div className="wrap">
           <Reveal className="section-head center">
             <Eyebrow center>Na prática</Eyebrow>
@@ -212,7 +212,7 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </section>
 
       {/* 9. Planos */}
-      <section id="planos" className="fv-champagne fv-narrow">
+      <section id="planos" className="fv-mist fv-narrow">
         <div className="wrap">
           <Reveal className="section-head center">
             <Eyebrow center>Planos</Eyebrow>
