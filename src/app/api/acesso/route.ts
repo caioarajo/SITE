@@ -1,5 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { accessTable, isService } from "@/lib/acesso";
+import { notifyAccessRequest } from "@/lib/acessoAviso";
+import { publicOrigin } from "@/lib/origin";
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +29,7 @@ export async function POST(request: NextRequest) {
 
   const eventDate = String(body.eventDate ?? "");
   // Pedido repetido não altera o que já existe: assim ninguém desfaz uma recusa sozinho.
-  const { error } = await accessTable().upsert(
+  const { data: created, error } = await accessTable().upsert(
     {
       user_id: user.id,
       service: body.service,
@@ -38,10 +40,16 @@ export async function POST(request: NextRequest) {
       note: text(body.note, 1000),
     },
     { onConflict: "user_id,service", ignoreDuplicates: true },
-  );
+  ).select("service, name, email, phone, event_date, note");
   if (error) {
     console.error("[acesso] pedido:", error.message);
     return NextResponse.json({ error: "Não foi possível enviar o pedido. Confira os dados e tente de novo." }, { status: 500 });
+  }
+  // Só o pedido novo avisa, e depois da resposta: quem se cadastra não espera o e-mail.
+  const novo = created?.[0];
+  if (novo) {
+    const origin = publicOrigin(request);
+    after(() => notifyAccessRequest(novo, origin));
   }
   return NextResponse.json({ ok: true });
 }

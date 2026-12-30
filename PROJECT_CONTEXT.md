@@ -139,6 +139,7 @@ Tabela `service_access` (migration 0023), regras em `lib/acesso.ts`, tela do ped
 - **LP Casar:** sem liberação, não cria nem edita o site, e o site do casal fica fora do ar para os convidados (`publicSiteBySlug`).
 - **LP Memórias:** liberar cria a linha em `memorias_clients`; depois falta vincular o cliente ao evento. Conta da equipe não pode ser cliente.
 - **Mesma conta nos dois:** desativar ou excluir em Clientes não bloqueia o login nem apaga o site da LP Casar.
+- **Aviso por e-mail:** cada pedido novo avisa `ACCESS_NOTIFY_TO` pelo Resend (`lib/acessoAviso.ts`). Sem essa variável ou sem `RESEND_API_KEY`, fica só o número no menu.
 - **Google:** as duas páginas seguem com `noindex`. Só tirar com pedido explícito.
 
 ## Assistente de IA do painel (fases 1 e 2)
