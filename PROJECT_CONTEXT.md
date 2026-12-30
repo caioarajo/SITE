@@ -88,6 +88,15 @@ Usado só em momentos de confirmação (não repetir em cartões nem na abertura
 - **Convite do fornecedor** (modo `selo`): carimba só quando a confirmação acaba de ser gravada.
 - **Sem 3D** (reduzir movimento, sem WebGL, erro ou demora acima de 5s): tudo segue direto, sem animação.
 
+## Fotos em 3D na abertura da LP Memórias
+
+O telão da abertura se desfaz em fotos dos convidados, que flutuam e voltam a formar a foto grande. Código em `components/site/lpMemorias/fotos/`.
+
+- **Quando toca:** uma vez a cada vez que o telão entra na tela, e de novo com clique ou toque. Parada, a cena não gasta bateria.
+- **Troca invisível:** a cena copia a posição do telão em HTML, que só some (`com-fotos`) quando o 3D já está desenhado no lugar.
+- **Sem 3D** (reduzir movimento, sem WebGL ou erro): fica o telão em HTML.
+- **Fotos:** `public/images/memorias/telao.jpg` (foto grande) e `convidados.webp` (12 fotos, 4 x 3, 256 px cada).
+
 ## LP Memórias (fotos dos convidados no telão)
 
 Serviço vendido em `/lp-memorias` (com `noindex` e sem link no menu público, por decisão

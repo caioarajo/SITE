@@ -6,6 +6,7 @@ import { captureWhatsappClick } from "@/lib/captureWhatsappClick";
 import { createClient } from "@/lib/supabase/client";
 import Reveal from "../Reveal";
 import { CHALLENGES, EVENT_TYPES, FAQS, FEATURE_GROUPS, PLANS, STEPS } from "./content";
+import FloatingPhotos from "./fotos/FloatingPhotos";
 import LiveDemo from "./LiveDemo";
 
 interface Props {
@@ -63,13 +64,14 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
           <div className="fv-hero-visual" aria-hidden="true">
             <div className="fv-screen">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/portfolio-02.jpg" alt="" />
+              <img src="/images/memorias/telao.jpg" alt="" />
               <div className="fv-screen-credit">
                 <p>Que festa linda!</p>
                 <small>Marina</small>
               </div>
               <span className="fv-screen-qr" dangerouslySetInnerHTML={{ __html: sampleQr }} />
             </div>
+            <FloatingPhotos />
             <div className="fv-phone">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/hero-couple.jpg" alt="" />
