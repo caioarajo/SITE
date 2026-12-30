@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { isUnlocked, unlock } from "@/lib/casar/auth";
 import { notifyCouple } from "@/lib/casar/notify";
 import { pixPayload } from "@/lib/casar/pix";
-import { addRecords, listRecords, siteBySlug } from "@/lib/casar/store";
+import { addRecords, listRecords, publicSiteBySlug } from "@/lib/casar/store";
 import { brl, plainName } from "@/lib/casar/types";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ const MAX_RECORDS = 5000;
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const site = await siteBySlug(slug);
+  const site = await publicSiteBySlug(slug);
   if (!site) return NextResponse.json({ error: "Site não encontrado." }, { status: 404 });
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;

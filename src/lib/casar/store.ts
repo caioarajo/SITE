@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { approvedAmong, isApproved } from "@/lib/acesso";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { coupleNames, normalizeData, type RecordData, type RecordKind, type Row, type SiteData } from "./types";
 
@@ -74,6 +75,12 @@ export async function siteBySlug(slug: string): Promise<Site | null> {
   const { data, error } = await db().from("casar_sites").select(SITE_COLUMNS).eq("slug", slug).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? toSite(data as SiteRow) : null;
+}
+
+/** O site como os convidados veem: só existe enquanto os noivos estiverem liberados pelo admin. */
+export async function publicSiteBySlug(slug: string): Promise<Site | null> {
+  const site = await siteBySlug(slug);
+  return site && (await isApproved(site.ownerId, "casar")) ? site : null;
 }
 
 export async function slugAvailable(slug: string, exceptSiteId?: string) {
@@ -170,6 +177,8 @@ export async function searchSites(query: string, date = "") {
     if (error) throw new Error(error.message);
     sites = (data as SiteRow[]).map(toSite);
   }
+  const approved = await approvedAmong(sites.map((site) => site.ownerId), "casar");
+  sites = sites.filter((site) => approved.has(site.ownerId));
   if (validDate) sites = sites.filter((site) => site.data.wedding.date === date);
   return sites.slice(0, 20).map((site) => ({
     slug: site.slug,

@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { isApproved, type Service } from "@/lib/acesso";
 import { createClient } from "@/lib/supabase/server";
 import { LOCAL_MODE, readLocal, siteByOwner, writeLocal, type Site } from "./store";
 
@@ -42,10 +43,13 @@ async function startLocalSession(userId: string) {
   (await cookies()).set(LOCAL_COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/" });
 }
 
-type AuthResult = { error?: string; needsConfirmation?: boolean };
+type AuthResult = { error?: string; needsConfirmation?: boolean; next?: string };
+
+/** Para onde ir depois do link do e-mail: a conta lembra em qual serviço o cadastro foi feito. */
+const homeOf = (metadata?: Record<string, unknown>) => (metadata?.servico === "memorias" ? "/lp-memorias/conta" : "/lp-casar/entrar");
 
 /** `needsConfirmation`: conta criada, mas o projeto exige confirmar o e-mail antes de entrar. */
-export async function signUp(email: string, password: string, origin: string, marketing: boolean): Promise<AuthResult> {
+export async function signUp(email: string, password: string, origin: string, marketing: boolean, service: Service = "casar"): Promise<AuthResult> {
   const consent = { termsAt: new Date().toISOString(), marketing };
   if (LOCAL_MODE) {
     const db = readLocal();
@@ -57,7 +61,7 @@ export async function signUp(email: string, password: string, origin: string, ma
     return {};
   }
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${origin}/lp-casar/entrar`, data: { casar_consent: consent } } });
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${origin}/lp-${service}/entrar`, data: { casar_consent: consent, servico: service } } });
   if (error) return { error: "Não foi possível criar a conta. Confira o e-mail e use uma senha mais forte." };
   return { needsConfirmation: !data.session };
 }
@@ -113,16 +117,16 @@ export async function setNewPassword(password: string, token?: string, tokenHash
     const verified = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
     if (verified.error) return { error: "Este link expirou ou já foi usado. Peça um novo." };
   }
-  const { error } = await supabase.auth.updateUser({ password });
-  return error ? { error: "Não foi possível salvar. Use uma senha mais forte ou peça um novo link." } : {};
+  const { data, error } = await supabase.auth.updateUser({ password });
+  return error ? { error: "Não foi possível salvar. Use uma senha mais forte ou peça um novo link." } : { next: homeOf(data.user?.user_metadata) };
 }
 
 /** Confirma o cadastro só quando a pessoa clica no botão da página: ver a nota em setNewPassword. */
 export async function confirmEmail(tokenHash: string): Promise<AuthResult> {
   if (LOCAL_MODE) return {};
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "signup" });
-  return error ? { error: "Este link expirou ou já foi usado. Tente entrar com seu e-mail e senha." } : {};
+  const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "signup" });
+  return error ? { error: "Este link expirou ou já foi usado. Tente entrar com seu e-mail e senha." } : { next: homeOf(data.user?.user_metadata) };
 }
 
 export async function changePassword(email: string, current: string, next: string): Promise<AuthResult> {
@@ -154,10 +158,11 @@ export async function signOut() {
   await supabase.auth.signOut();
 }
 
-/** Para as rotas dos noivos: só libera quem é dono de um site. */
+/** Para as rotas dos noivos: só passa quem é dono de um site e está liberado pelo admin. */
 export async function requireOwnSite(): Promise<{ user: CasarUser; site: Site } | { error: NextResponse }> {
   const user = await currentUser();
   if (!user) return { error: NextResponse.json({ error: "Faça login para continuar." }, { status: 401 }) };
+  if (!(await isApproved(user.id, "casar"))) return { error: NextResponse.json({ error: "Seu acesso ainda não foi liberado pela equipe da LP." }, { status: 403 }) };
   const site = await siteByOwner(user.id);
   if (!site) return { error: NextResponse.json({ error: "Crie seu site primeiro." }, { status: 404 }) };
   return { user, site };

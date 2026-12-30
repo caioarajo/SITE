@@ -66,7 +66,10 @@ const NAV_GROUPS: NavGroup[] = [
 
 const ADMIN_ONLY_GROUP: NavGroup = {
   label: "Administração",
-  links: [{ href: "/admin/usuarios", label: "Usuários", icon: "users-cog" }],
+  links: [
+    { href: "/admin/acessos", label: "Liberação de acessos", icon: "user-check" },
+    { href: "/admin/usuarios", label: "Usuários", icon: "users-cog" },
+  ],
 };
 
 const ICONS: Record<string, React.ReactNode> = {
@@ -210,7 +213,7 @@ const ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
-export default function AdminSidebar({ userEmail, role }: { userEmail: string; role: UserRole }) {
+export default function AdminSidebar({ userEmail, role, pendingAccess = 0 }: { userEmail: string; role: UserRole; pendingAccess?: number }) {
   const pathname = usePathname();
   const router = useRouter();
   const groups = role === "admin" ? [...NAV_GROUPS, ADMIN_ONLY_GROUP] : NAV_GROUPS;
@@ -241,6 +244,7 @@ export default function AdminSidebar({ userEmail, role }: { userEmail: string; r
                 <Link key={link.href} href={link.href} className={active ? "active" : ""}>
                   {ICONS[link.icon]}
                   <span>{link.label}</span>
+                  {link.href === "/admin/acessos" && pendingAccess > 0 && <b className="nav-count" aria-label={`${pendingAccess} pendentes`}>{pendingAccess}</b>}
                 </Link>
               );
             })}

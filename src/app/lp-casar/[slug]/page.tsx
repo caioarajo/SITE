@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import PasswordGate from "@/components/casar/PasswordGate";
 import SiteView from "@/components/casar/SiteView";
 import { isUnlocked } from "@/lib/casar/auth";
-import { countView, listRecords, siteBySlug } from "@/lib/casar/store";
+import { countView, listRecords, publicSiteBySlug } from "@/lib/casar/store";
 import { coupleNames, toPublicData } from "@/lib/casar/types";
 import "../lp-casar.css";
 
@@ -13,13 +13,13 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const site = await siteBySlug(slug);
+  const site = await publicSiteBySlug(slug);
   return { title: site ? coupleNames(site.data) : "Site não encontrado", robots: { index: false, follow: false } };
 }
 
 export default async function CoupleSitePage({ params }: Props) {
   const { slug } = await params;
-  const site = await siteBySlug(slug);
+  const site = await publicSiteBySlug(slug);
   if (!site) notFound();
   if (!(await isUnlocked(site))) return <PasswordGate slug={slug} names={coupleNames(site.data)} />;
 

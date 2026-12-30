@@ -15,6 +15,7 @@ export async function POST(request: NextRequest) {
     tokenHash?: string;
     terms?: boolean;
     marketing?: boolean;
+    service?: string;
   };
 
   if (body.action === "logout") {
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
 
   if (body.action === "confirm") {
     const result = await confirmEmail(String(body.tokenHash ?? ""));
-    return result.error ? NextResponse.json({ error: result.error }, { status: 400 }) : NextResponse.json({ ok: true });
+    return result.error ? NextResponse.json({ error: result.error }, { status: 400 }) : NextResponse.json({ ok: true, next: result.next });
   }
 
   const email = String(body.email ?? "").trim().toLowerCase();
@@ -48,14 +49,14 @@ export async function POST(request: NextRequest) {
       if (!user) return NextResponse.json({ error: "Faça login para continuar." }, { status: 401 });
       done = await changePassword(user.email, String(body.current ?? ""), password);
     }
-    return done.error ? NextResponse.json({ error: done.error }, { status: 400 }) : NextResponse.json({ ok: true });
+    return done.error ? NextResponse.json({ error: done.error }, { status: 400 }) : NextResponse.json({ ok: true, next: done.next });
   }
 
   if (body.action === "signup" && !body.terms) {
     return NextResponse.json({ error: "Para criar a conta, é preciso aceitar os termos de uso." }, { status: 400 });
   }
 
-  const result = body.action === "signup" ? await signUp(email, password, publicOrigin(request), Boolean(body.marketing)) : await signIn(email, password);
+  const result = body.action === "signup" ? await signUp(email, password, publicOrigin(request), Boolean(body.marketing), body.service === "memorias" ? "memorias" : "casar") : await signIn(email, password);
   if (result.error) return NextResponse.json({ error: result.error }, { status: 400 });
   if (result.needsConfirmation) return NextResponse.json({ needsConfirmation: true });
   return NextResponse.json({ ok: true });

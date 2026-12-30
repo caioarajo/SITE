@@ -16,8 +16,8 @@ export default function ResetPassword({ token, tokenHash, expired }: Props) {
     setBusy(true);
     setError("");
     try {
-      await api("/api/casar/auth", "POST", { action: "reset", password, token, tokenHash });
-      window.location.href = "/lp-casar/entrar";
+      const { next } = await api<{ next?: string }>("/api/casar/auth", "POST", { action: "reset", password, token, tokenHash });
+      window.location.href = next ?? "/lp-casar/entrar";
     } catch (err) {
       const message = (err as Error).message;
       setError(message);

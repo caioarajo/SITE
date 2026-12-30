@@ -1,3 +1,4 @@
+import { pendingCount } from "@/lib/acesso";
 import { createClient } from "@/lib/supabase/server";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AssistantPanel from "@/components/admin/AssistantPanel";
@@ -27,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="admin-shell">
       <IconSprite />
-      <AdminSidebar userEmail={user.email ?? ""} role={role} />
+      <AdminSidebar userEmail={user.email ?? ""} role={role} pendingAccess={profile?.role === "admin" ? await pendingCount() : 0} />
       <main className="admin-main">{children}</main>
       {assistenteLigado && <AssistantPanel />}
     </div>

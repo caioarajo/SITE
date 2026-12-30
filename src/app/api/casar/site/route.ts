@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isApproved } from "@/lib/acesso";
 import { currentUser, hashPassword, requireOwnSite } from "@/lib/casar/auth";
 import { pixKeyError } from "@/lib/casar/pix";
 import { createSite, deleteSite, siteByOwner, slugAvailable, updateSite } from "@/lib/casar/store";
@@ -13,6 +14,7 @@ const MAX_DOC_BYTES = 400_000;
 export async function POST(request: NextRequest) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Faça login para continuar." }, { status: 401 });
+  if (!(await isApproved(user.id, "casar"))) return NextResponse.json({ error: "Seu acesso ainda não foi liberado pela equipe da LP." }, { status: 403 });
   if (await siteByOwner(user.id)) return NextResponse.json({ error: "Sua conta já tem um site." }, { status: 409 });
 
   const body = (await request.json().catch(() => ({}))) as {

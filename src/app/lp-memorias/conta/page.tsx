@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import AccessGate from "@/components/site/AccessGate";
+import { accessOf } from "@/lib/acesso";
+import { getSiteSettings } from "@/lib/data";
 import { currentAccount } from "@/lib/memorias/access";
 import { eventSummaries } from "@/lib/memorias/server";
+import { createClient } from "@/lib/supabase/server";
 import { AccountShell, ChangePasswordForm } from "./AccountShell";
 import "../memorias-app.css";
 
@@ -14,7 +18,21 @@ const formatDate = (iso: string | null) => (iso ? iso.split("-").reverse().join(
 
 export default async function ContaPage() {
   const account = await currentAccount();
-  if (!account) redirect("/lp-memorias/entrar");
+  if (!account) {
+    const { data: { user } } = await (await createClient()).auth.getUser();
+    if (!user) redirect("/lp-memorias/entrar");
+    const [status, settings] = await Promise.all([accessOf(user.id, "memorias"), getSiteSettings()]);
+    return (
+      <AccountShell name={user.email ?? ""}>
+        <main className="tl-auth tl-auth-inner">
+          <div className="tl-auth-card">
+            {/* Liberado sem cliente ativo: foi desativado em Clientes. */}
+            <AccessGate service="memorias" status={status === "liberado" ? "recusado" : status} email={user.email ?? ""} whatsapp={settings.whatsapp} />
+          </div>
+        </main>
+      </AccountShell>
+    );
+  }
   if (account.kind === "staff") redirect("/admin/memorias");
 
   if (account.client.must_change_password) {
@@ -33,7 +51,7 @@ export default async function ContaPage() {
         <h1 className="tl-serif tl-list-title">Meus eventos</h1>
         <div className="tl-card">
           {events.length === 0 ? (
-            <p className="tl-empty">Seu evento ainda não foi liberado. Fale com a equipe da LP pelo WhatsApp.</p>
+            <p className="tl-empty">Seu acesso está liberado, mas ainda não há evento vinculado. Fale com a equipe da LP pelo WhatsApp.</p>
           ) : (
             <ul className="tl-event-list" data-testid="client-events">
               {events.map((event) => (

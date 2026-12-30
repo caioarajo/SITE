@@ -373,7 +373,7 @@ function PanelButton() {
   if (session === "unknown") return null;
   return (
     <a className="btn btn-line fv-panel-btn" href={session === "in" ? "/lp-memorias/conta" : "/lp-memorias/entrar"}>
-      {session === "in" ? "Painel" : "Entrar"}
+      {session === "in" ? "Painel" : "Entrar ou cadastrar"}
     </a>
   );
 }

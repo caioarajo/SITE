@@ -117,6 +117,7 @@ export default function AuthForm({ initialMode }: { initialMode: "login" | "sign
                     </label>
                   </>
                 )}
+                {mode === "signup" && <p className="lc-muted">Depois do cadastro, a equipe da LP confere os dados e libera o acesso.</p>}
                 {error && <p className="lc-error" role="alert">{error}</p>}
                 <button className="lc-btn lc-btn-wide" disabled={busy}>
                   {busy ? "Aguarde…" : mode === "signup" ? "Criar conta" : mode === "login" ? "Entrar" : "Enviar link"}

@@ -112,7 +112,7 @@ do cliente). Operação em `/admin/memorias`; convidados em `/lp-memorias/enviar
 ## LP Casar (site de casamento feito pelos noivos)
 
 Inspirado no fluxo do Casar.com, com textos, temas e artes próprios e as cores da LP. Fica em `/lp-casar`, com `noindex` e
-sem link no menu público. Noivos entram em `/lp-casar/entrar`, criam o site em `/lp-casar/criar`, editam em `/lp-casar/painel`;
+link só na home (Serviços adicionais e rodapé). Noivos entram em `/lp-casar/entrar`, criam o site em `/lp-casar/criar`, editam em `/lp-casar/painel`;
 convidados abrem `/lp-casar/[slug]`. Schema em `supabase/migrations/0019_lp_casar.sql`.
 
 - **Acesso:** `casar_*` com RLS ligado e sem policy, como na LP Memórias. Tudo passa por `api/casar`, que confere o dono
@@ -130,6 +130,16 @@ convidados abrem `/lp-casar/[slug]`. Schema em `supabase/migrations/0019_lp_casa
 - **E-mails:** só saem com `RESEND_API_KEY` e `LP_CASAR_EMAIL_FROM` configurados. Sem isso, os avisos ficam só no painel (números nos menus).
 - **Fora de propósito:** cartão, boleto, saldo real, taxas, shopping/cashback, cartão postal físico e venda de domínio pelo site dependem de contrato com intermediador, gráfica ou registrador. Não simular esses recursos.
 - **Pendências:** sem limite de envios por IP nos formulários públicos (só campo invisível e teto por site). Texto dos termos precisa de revisão jurídica. Backend Supabase ainda não testado de ponta a ponta. Definir preço do serviço antes de divulgar.
+
+## Liberação de acessos (LP Casar e LP Memórias)
+
+Pedido da cliente: os dois serviços exigem cadastro e só funcionam depois da liberação de um administrador, em `/admin/acessos`.
+Tabela `service_access` (migration 0023), regras em `lib/acesso.ts`, tela do pedido em `components/site/AccessGate.tsx`.
+
+- **LP Casar:** sem liberação, não cria nem edita o site, e o site do casal fica fora do ar para os convidados (`publicSiteBySlug`).
+- **LP Memórias:** liberar cria a linha em `memorias_clients`; depois falta vincular o cliente ao evento. Conta da equipe não pode ser cliente.
+- **Mesma conta nos dois:** desativar ou excluir em Clientes não bloqueia o login nem apaga o site da LP Casar.
+- **Google:** as duas páginas seguem com `noindex`. Só tirar com pedido explícito.
 
 ## Assistente de IA do painel (fases 1 e 2)
 

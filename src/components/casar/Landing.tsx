@@ -10,7 +10,7 @@ import { Icon, Logo } from "./ui";
 const SIGNUP = "/lp-casar/entrar?modo=criar";
 
 const STEPS = [
-  { title: "Escolham o link e o tema", text: "Em poucos minutos, o site de vocês já está no ar com um endereço fácil de lembrar." },
+  { title: "Façam o cadastro", text: "Criem a conta e peçam a liberação. Com o acesso liberado pela LP, é só escolher o link e o tema, e o site fica no ar em poucos minutos." },
   { title: "Deixem com a cara de vocês", text: "Fotos, história, locais, padrinhos e dress code. Tudo salva sozinho, e dá para mudar quando quiserem." },
   { title: "Compartilhem com os convidados", text: "Enviem o link pelo WhatsApp e acompanhem confirmações, recados e presentes em um só painel." },
 ];

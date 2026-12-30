@@ -47,8 +47,8 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
 
-    // Gestão de usuários é exclusiva do admin.
-    if (path.startsWith("/admin/usuarios") && profile.role !== "admin") {
+    // Gestão de usuários e liberação de acessos são exclusivas do admin.
+    if ((path.startsWith("/admin/usuarios") || path.startsWith("/admin/acessos")) && profile.role !== "admin") {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
   }

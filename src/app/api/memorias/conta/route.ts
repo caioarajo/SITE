@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/memorias/access";
-import { createServiceRoleClient } from "@/lib/supabase/server";
+import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 /** Para onde a tela de entrada deve mandar quem acabou de logar. */
 export async function GET() {
   const account = await currentAccount();
-  return NextResponse.json({ kind: account?.kind ?? null });
+  if (account) return NextResponse.json({ kind: account.kind });
+  // "waiting": tem conta, mas ainda não foi liberado na LP Memórias.
+  const { data: { user } } = await (await createClient()).auth.getUser();
+  return NextResponse.json({ kind: user ? "waiting" : null });
 }
 
 /** O cliente já trocou a senha provisória no Supabase Auth: libera o acesso aos eventos. */

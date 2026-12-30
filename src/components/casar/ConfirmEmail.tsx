@@ -12,8 +12,8 @@ export default function ConfirmEmail({ tokenHash }: { tokenHash?: string }) {
     setBusy(true);
     setError("");
     try {
-      await api("/api/casar/auth", "POST", { action: "confirm", tokenHash });
-      window.location.href = "/lp-casar/entrar";
+      const { next } = await api<{ next?: string }>("/api/casar/auth", "POST", { action: "confirm", tokenHash });
+      window.location.href = next ?? "/lp-casar/entrar";
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -32,7 +32,7 @@ export default function ConfirmEmail({ tokenHash }: { tokenHash?: string }) {
           </>
         ) : (
           <>
-            <p>Confirme seu e-mail para começar a criar o site de vocês.</p>
+            <p>Confirme seu e-mail para ativar a conta.</p>
             <button type="button" className="lc-btn lc-btn-wide" disabled={busy} onClick={() => void confirm()}>{busy ? "Confirmando…" : "Confirmar e-mail"}</button>
           </>
         )}
