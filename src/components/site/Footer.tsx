@@ -27,6 +27,8 @@ export default function Footer({
           <a href="#portfolio">Portfólio</a>
           <a href="#depoimentos">Depoimentos</a>
           <a href="#contato">Contato</a>
+          <a href="/lp-casar">LP Casar</a>
+          <a href="/lp-memorias">LP Memórias</a>
         </nav>
         <div className="social">
           <a

@@ -876,6 +876,38 @@
     .about-photo{max-width:320px; margin:0 auto;}
   }
 
+  /* ---------- Serviços adicionais (LP Casar e LP Memórias) ---------- */
+  .addons{margin-top:72px;}
+  .addons-head{text-align:center; margin-bottom:32px;}
+  .addons-head h3{font-size:clamp(25px, 3vw, 32px); color:var(--espresso);}
+  .addons-head p{margin-top:10px; font-size:16px; color:#4a3d2e;}
+  .addons-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:26px;}
+  .addon-link{
+    display:grid; grid-template-columns:42% 1fr; height:100%;
+    background:var(--cream); border-radius:6px; overflow:hidden;
+    box-shadow:0 30px 60px -35px rgba(20,15,8,0.45);
+    transition:transform .45s cubic-bezier(.16,.84,.36,1), box-shadow .45s cubic-bezier(.16,.84,.36,1);
+  }
+  .addon-link:hover{transform:translateY(-4px); box-shadow:0 40px 70px -32px rgba(20,15,8,0.55);}
+  .addon-link:focus-visible{outline:2px solid var(--navy); outline-offset:4px;}
+  .addon-brand{display:flex; align-items:center; justify-content:center; padding:24px; min-height:200px;}
+  .addon-brand.light{background:var(--cream-alt);}
+  .addon-brand.dark{background:var(--navy);}
+  .addon-brand img{width:100%; max-width:180px; height:auto;}
+  .addon-body{display:flex; flex-direction:column; padding:30px 28px;}
+  .addon-when{font-family:'Playfair Display', serif; font-style:italic; font-weight:500; font-size:20px;}
+  .addon-text{margin-top:8px; font-size:15px; color:#4a3d2e;}
+  .addon-cta{margin-top:auto; padding-top:20px; font-size:14px; font-weight:500; color:var(--navy);}
+  .addon-link:hover .addon-cta{text-decoration:underline; text-underline-offset:4px;}
+  @media (max-width:940px){ .addons-grid{grid-template-columns:1fr;} }
+  @media (max-width:600px){
+    .addons{margin-top:56px;}
+    .addon-link{grid-template-columns:1fr;}
+    .addon-brand{min-height:130px;}
+    .addon-brand img{max-width:160px;}
+    .addon-body{padding:24px;}
+  }
+
   /* ---------- Portfolio ---------- */
   .portfolio{background:var(--cream);}
 

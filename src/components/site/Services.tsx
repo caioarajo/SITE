@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ServiceRow } from "@/lib/types";
 import Reveal, { RevealGroup, RevealItem } from "./Reveal";
+import ExtraServices from "./ExtraServices";
 import { captureWhatsappClick } from "@/lib/captureWhatsappClick";
 
 function ServiceCard({ service, whatsappNumber }: { service: ServiceRow; whatsappNumber: string }) {
@@ -100,6 +101,8 @@ export default function Services({ services, whatsappNumber }: { services: Servi
           <span className="sep" />
           <span className="ex-item">Auxiliar extra</span>
         </Reveal>
+
+        <ExtraServices />
       </div>
     </section>
   );
