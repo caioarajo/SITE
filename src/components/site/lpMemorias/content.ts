@@ -27,6 +27,25 @@ export const STEPS = [
   },
 ];
 
+/** As seis que aparecem de cara. A lista completa abre em "Ver todas". */
+export const HIGHLIGHTS = [
+  { icon: "phone", title: "Sem aplicativo e sem cadastro", text: "O convidado aponta a câmera para o QR code e a página abre." },
+  { icon: "screen", title: "No telão em instantes", text: "Foto aprovada entra na tela em tempo real, em três estilos." },
+  { icon: "check", title: "Vocês aprovam antes", text: "Nada aparece no telão sem passar pelo painel, se preferirem assim." },
+  { icon: "video", title: "Vídeos e recados também", text: "Além das fotos, dá para mandar vídeo ou uma mensagem de texto." },
+  { icon: "download", title: "Tudo de vocês no final", text: "As fotos aprovadas saem em um único arquivo, na qualidade enviada." },
+  { icon: "lock", title: "Álbum privado", text: "Só abre com o link do evento e não aparece em buscadores." },
+] as const;
+
+/** Polaroids: quadro de convidados.webp (4 x 3, da esquerda para a direita) e legenda. As duas de cima ficam sem: a do meio cobriria. */
+export const POLAROIDS = [
+  { cell: 9, caption: "" },
+  { cell: 0, caption: "" },
+  { cell: 7, caption: "As madrinhas" },
+  { cell: 10, caption: "A festa toda junta" },
+  { cell: 4, caption: "Hora do bolo" },
+];
+
 export const FEATURE_GROUPS = [
   {
     title: "Para os convidados",

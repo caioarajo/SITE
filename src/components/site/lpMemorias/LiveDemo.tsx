@@ -8,14 +8,20 @@ import { useEffect, useState } from "react";
 
 const SLIDE_SECONDS = 4;
 
+// As primeiras já estão no telão quando a página abre; as outras ficam no celular, para a pessoa enviar.
 const SAMPLES = [
-  { src: "/images/portfolio-02.jpg", name: "Marina", caption: "Que festa linda!" },
-  { src: "/images/portfolio-05.jpg", name: "Tio Carlos", caption: "Vivam os noivos!" },
-  { src: "/images/hero-couple.jpg", name: "Prima Clara", caption: "Muito amor nesse dia" },
-  { src: "/images/portfolio-03.jpg", name: "Rafael", caption: "Melhor pista do ano" },
-  { src: "/images/portfolio-06.jpg", name: "Dani", caption: "Emocionada aqui" },
-  { src: "/images/portfolio-07.jpg", name: "Vó Lourdes", caption: "Que Deus abençoe" },
+  { src: "/images/memorias/demo-pista.webp", name: "Rafael", caption: "Melhor festa do ano" },
+  { src: "/images/memorias/demo-turma.webp", name: "Marina", caption: "Que festa linda!" },
+  { src: "/images/memorias/demo-petalas.webp", name: "Tio Carlos", caption: "Vivam os noivos!" },
+  { src: "/images/memorias/demo-alegria.webp", name: "Prima Clara", caption: "Muito amor nesse dia" },
+  { src: "/images/memorias/demo-bolo.webp", name: "Dani", caption: "Emocionada aqui" },
+  { src: "/images/memorias/demo-brinde.webp", name: "Lucas", caption: "Um brinde aos noivos!" },
+  { src: "/images/memorias/demo-flores.webp", name: "Vó Lourdes", caption: "Que Deus abençoe" },
+  { src: "/images/memorias/demo-altar.webp", name: "Bia", caption: "Que momento" },
+  { src: "/images/memorias/demo-arco.webp", name: "Sofia", caption: "Lindos demais" },
 ];
+const ON_WALL = [0, 1, 2];
+const ON_PHONE = [3, 4, 5, 6, 7, 8];
 
 type Layout = "cinema" | "mosaico" | "polaroid";
 const LAYOUTS: { key: Layout; label: string }[] = [
@@ -27,13 +33,13 @@ const LAYOUTS: { key: Layout; label: string }[] = [
 export default function LiveDemo({ qr }: { qr: string }) {
   const [sent, setSent] = useState<number[]>([]);
   const [pending, setPending] = useState<number[]>([]);
-  const [approved, setApproved] = useState<number[]>([]);
+  const [approved, setApproved] = useState<number[]>(ON_WALL);
   const [hidden, setHidden] = useState<number[]>([]);
-  const [auto, setAuto] = useState(false);
+  const [auto, setAuto] = useState(true);
   const [paused, setPaused] = useState(false);
   const [layout, setLayout] = useState<Layout>("cinema");
   const [hearts, setHearts] = useState<number[]>([]);
-  const [shownId, setShownId] = useState<number | null>(null);
+  const [shownId, setShownId] = useState<number | null>(ON_WALL[0]);
 
   // Foto recém-aprovada entra na hora; depois o telão segue a sequência.
   const publish = (i: number) => {
@@ -46,7 +52,7 @@ export default function LiveDemo({ qr }: { qr: string }) {
     if (auto) publish(i);
     else setPending((p) => [...p, i]);
   };
-  // Ao marcar, o que estava aguardando também vai para o telão.
+  // Ao desligar a aprovação, o que estava aguardando também vai para o telão.
   const toggleAuto = (checked: boolean) => {
     setAuto(checked);
     if (!checked || !pending.length) return;
@@ -71,16 +77,19 @@ export default function LiveDemo({ qr }: { qr: string }) {
   const reset = () => {
     setSent([]);
     setPending([]);
-    setApproved([]);
+    setApproved(ON_WALL);
     setHidden([]);
-    setAuto(false);
+    setAuto(true);
     setPaused(false);
     setHearts([]);
-    setShownId(null);
+    setShownId(ON_WALL[0]);
   };
 
   const current = shownId !== null && approved.includes(shownId) ? shownId : approved[approved.length - 1];
   const position = approved.indexOf(current);
+  // O mural de polaroids tem 6 lugares: mostra as 6 fotos que terminam na atual, cada uma no seu lugar.
+  const boardStart = Math.min(Math.max(position - 5, 0), Math.max(approved.length - 6, 0));
+  const board = approved.map((id, order) => ({ id, slot: order % 6 })).slice(boardStart, boardStart + 6);
 
   useEffect(() => {
     if (paused || approved.length < 2) return;
@@ -91,16 +100,16 @@ export default function LiveDemo({ qr }: { qr: string }) {
   return (
     <div className="fv-demo">
       <div className="fv-demo-col">
-        <p className="fv-demo-label"><span>1</span> Celular do convidado</p>
+        <p className="fv-demo-label">Celular do convidado</p>
         <div className="fv-demo-phone">
           <p className="fv-demo-phone-title serif">Ana &amp; Pedro</p>
-          <p className="fv-demo-hint">Toque em uma foto para enviar</p>
+          <p className="fv-demo-hint">{sent.length === ON_PHONE.length ? "Todas enviadas. Que tal recomeçar?" : auto ? "Toque em uma foto e veja no telão" : "Toque em uma foto e aprove no painel"}</p>
           <ul className="fv-demo-thumbs">
-            {SAMPLES.map((s, i) => (
-              <li key={s.src}>
-                <button type="button" disabled={sent.includes(i)} onClick={() => send(i)} aria-label={`Enviar a foto de ${s.name}`}>
+            {ON_PHONE.map((i) => (
+              <li key={i}>
+                <button type="button" disabled={sent.includes(i)} onClick={() => send(i)} aria-label={`Enviar a foto de ${SAMPLES[i].name}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.src} alt="" loading="lazy" />
+                  <img src={SAMPLES[i].src} alt="" loading="lazy" />
                   {sent.includes(i) && <span>Enviada</span>}
                 </button>
               </li>
@@ -111,14 +120,14 @@ export default function LiveDemo({ qr }: { qr: string }) {
       </div>
 
       <div className="fv-demo-col">
-        <p className="fv-demo-label"><span>2</span> Painel de aprovação</p>
+        <p className="fv-demo-label">Painel de aprovação</p>
         <div className="fv-demo-panel">
           <label className="fv-demo-toggle">
-            <input type="checkbox" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} />
-            Publicar sem aprovação
+            <input type="checkbox" checked={!auto} onChange={(e) => toggleAuto(!e.target.checked)} />
+            Aprovar antes de exibir
           </label>
           {pending.length === 0 ? (
-            <p className="fv-demo-empty" role="status">{auto ? "Sem aprovação: as fotos enviadas vão direto para o telão." : sent.length ? "Nenhuma foto aguardando." : "As fotos enviadas chegam aqui."}</p>
+            <p className="fv-demo-empty" role="status">{auto ? "As fotos vão direto para o telão. Marque a opção acima para aprovar uma a uma." : sent.length ? "Nenhuma foto aguardando." : "As fotos enviadas chegam aqui."}</p>
           ) : (
             <ul className="fv-demo-queue">
               {pending.map((i) => (
@@ -144,7 +153,7 @@ export default function LiveDemo({ qr }: { qr: string }) {
       </div>
 
       <div className="fv-demo-col fv-demo-col-wide">
-        <p className="fv-demo-label"><span>3</span> Telão da festa</p>
+        <p className="fv-demo-label">Telão da festa</p>
         <div className={`fv-demo-wall ${!paused && layout === "mosaico" && approved.length > 0 ? "is-mosaico" : ""}`} data-testid="demo-wall">
           <div className="fv-demo-stage">
           {paused ? (
@@ -175,8 +184,8 @@ export default function LiveDemo({ qr }: { qr: string }) {
             </div>
           ) : (
             <div className="fv-demo-board">
-              {approved.map((i, n) => (
-                <div key={i} className="fv-demo-cell" style={{ left: `${1 + (n % 3) * 32.5}%`, top: `${n >= 3 ? 56 : 17}%`, zIndex: i === current ? 2 : 1 }}>
+              {board.map(({ id: i, slot }) => (
+                <div key={i} className="fv-demo-cell" style={{ left: `${1 + (slot % 3) * 32.5}%`, top: `${slot >= 3 ? 56 : 17}%`, zIndex: i === current ? 2 : 1 }}>
                   <motion.figure initial={{ opacity: 0, scale: 1.4 }} animate={{ opacity: 1, scale: i === current ? 1.06 : 1, rotate: ((i * 7) % 11) - 5 }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={SAMPLES[i].src} alt={`Foto enviada por ${SAMPLES[i].name}`} />
@@ -224,7 +233,7 @@ export default function LiveDemo({ qr }: { qr: string }) {
             {paused
               ? "Telão pausado"
               : approved.length === 1
-                ? "Aprove mais fotos para vê-las passando no telão"
+                ? "Envie mais fotos para vê-las passando no telão"
                 : `Foto ${position + 1} de ${approved.length} · troca a cada ${SLIDE_SECONDS} segundos`}
           </p>
         )}

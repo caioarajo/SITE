@@ -102,6 +102,14 @@ Um convite de papel se abre em duas portas e o celular com o site do casal sobe 
 - **Quando toca:** uma vez, quando a área do convite aparece; clique ou toque fecha e abre de novo. Parada, não gasta bateria.
 - **Sem 3D** (reduzir movimento, sem WebGL, erro ou demora acima de 7s): entra `images/casar/convite-aberto.webp`, uma captura da cena aberta. Se o convite mudar, gere outra.
 
+## Visual da página da LP Memórias
+
+Pedido do cliente (12/2026): menos texto e creme, mais clima de festa. Cores em `lp-memorias.css`: `fv-night` (azul-noite), `fv-wine` (vinho), com luzes desfocadas em CSS, e `fv-champagne`.
+
+- **Funcionalidades:** 6 destaques (`HIGHLIGHTS`); a lista completa (`FEATURE_GROUPS`) abre em "Ver todas".
+- **Demonstração:** o telão já abre com 3 fotos, e um toque envia direto. "Aprovar antes de exibir" mostra a moderação.
+- **Fotos:** `demo-*.webp` são recortes sem as bordas brancas dos `portfolio-*.jpg`. Trocar por fotos reais de convidados, com autorização, quando houver.
+
 ## Fotos em 3D na abertura da LP Memórias
 
 O telão da abertura se desfaz em fotos dos convidados, que flutuam e voltam a formar a foto grande. Código em `components/site/lpMemorias/fotos/`.

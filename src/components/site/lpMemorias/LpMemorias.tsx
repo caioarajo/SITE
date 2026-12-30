@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { captureWhatsappClick } from "@/lib/captureWhatsappClick";
 import { createClient } from "@/lib/supabase/client";
 import Reveal from "../Reveal";
-import { CHALLENGES, EVENT_TYPES, FAQS, FEATURE_GROUPS, PLANS, STEPS } from "./content";
+import { CHALLENGES, EVENT_TYPES, FAQS, FEATURE_GROUPS, HIGHLIGHTS, PLANS, POLAROIDS, STEPS } from "./content";
 import FloatingPhotos from "./fotos/FloatingPhotos";
 import LiveDemo from "./LiveDemo";
 
@@ -39,13 +39,13 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </p>
 
       {/* 1. Abertura */}
-      <section className="fv-hero">
+      <section className="fv-hero fv-night">
         <div className="wrap fv-hero-grid">
           <div>
             <div className="fv-topbar">
               <a href="#top" className="fv-logo" aria-label="LP Memórias, início da página">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo-lp-memorias-navy.png" alt="LP Memórias" />
+                <img src="/logo-lp-memorias-cream.png" alt="LP Memórias" />
               </a>
               <PanelButton />
             </div>
@@ -92,20 +92,30 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </section>
 
       {/* 3. O problema */}
-      <section className="fv-narrow fv-navy">
-        <Reveal className="wrap fv-text">
-          <Eyebrow>O que se perde</Eyebrow>
-          <h2 className="serif">As fotos mais espontâneas do seu casamento costumam ficar esquecidas no celular de alguém.</h2>
-          <p>
-            O fotógrafo registra os grandes momentos. Mas tem o abraço da sua avó no canto do salão, a mesa dos primos às gargalhadas
-            e a amiga que capturou o olhar que ninguém mais viu.
-          </p>
-          <p>
-            Essas fotos se espalham por dezenas de celulares. Algumas caem no grupo e se perdem entre centenas de mensagens. Outras
-            ficam para &quot;depois eu te mando&quot;, e esse depois não chega.
-          </p>
-          <p><strong>Com um gesto simples, cada uma delas pode chegar até vocês ainda durante a festa.</strong></p>
-        </Reveal>
+      <section className="fv-narrow fv-wine">
+        <div className="wrap fv-lost">
+          <Reveal className="fv-text">
+            <Eyebrow>O que se perde</Eyebrow>
+            <h2 className="serif">As fotos mais espontâneas do seu casamento costumam ficar esquecidas no celular de alguém.</h2>
+            <p>
+              O fotógrafo registra os grandes momentos. Mas tem o abraço da sua avó no canto do salão, a mesa dos primos às gargalhadas
+              e a amiga que capturou o olhar que ninguém mais viu.
+            </p>
+            <p>
+              Essas fotos se espalham por dezenas de celulares. Algumas caem no grupo e se perdem entre centenas de mensagens. Outras
+              ficam para &quot;depois eu te mando&quot;, e esse depois não chega.
+            </p>
+            <p><strong>Com um gesto simples, cada uma delas pode chegar até vocês ainda durante a festa.</strong></p>
+          </Reveal>
+          <ul className="fv-polaroids" aria-hidden="true">
+            {POLAROIDS.map(({ cell, caption }) => (
+              <li key={cell}>
+                <span style={{ backgroundPosition: `${((cell % 4) * 100) / 3}% ${Math.floor(cell / 4) * 50}%` }} />
+                <small>{caption || "\u00a0"}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* 4. Comparação */}
@@ -134,7 +144,7 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </section>
 
       {/* 5. Como funciona */}
-      <section id="como-funciona" className="fv-narrow">
+      <section id="como-funciona" className="fv-narrow fv-champagne">
         <div className="wrap">
           <Reveal className="section-head center">
             <Eyebrow center>Na prática</Eyebrow>
@@ -160,12 +170,12 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </section>
 
       {/* Demonstração interativa */}
-      <section id="experimente" className="fv-demo-section">
+      <section id="experimente" className="fv-demo-section fv-night">
         <div className="wrap">
           <Reveal className="section-head center fv-head-light">
             <Eyebrow center>Experimente</Eyebrow>
             <h2 className="serif">Faça o caminho de uma foto, do celular ao telão</h2>
-            <p>Esta é uma simulação: nada é enviado nem salvo. Ela mostra como a LP Memórias funciona.</p>
+            <p>Toque em uma foto do celular e veja no telão. É uma simulação: nada é enviado nem salvo.</p>
           </Reveal>
           <LiveDemo qr={sampleQr} />
         </div>
@@ -178,41 +188,31 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
             <Eyebrow center>Funcionalidades</Eyebrow>
             <h2 className="serif">Tudo o que a festa pede, sem complicar</h2>
           </Reveal>
-          <div className="fv-feature-grid">
-            {FEATURE_GROUPS.map((group) => (
-              <article key={group.title} className="fv-feature-group">
-                <h3 className="serif">{group.title}</h3>
-                <ul>
-                  {group.items.map((item) => (
-                    <li key={item.title}>
-                      <strong>{item.title}</strong>
-                      <span>{item.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
+          <Features />
         </div>
       </section>
 
       {/* 8. Valor */}
-      <section className="fv-narrow">
-        <Reveal className="wrap fv-text">
-          <Eyebrow>Perspectiva</Eyebrow>
-          <h2 className="serif">Quanto vale rever esse dia daqui a 20 anos?</h2>
-          <p>
-            A festa leva meses de escolhas: vestido, decoração, buffet, música, fotografia. Tudo pensado para durar poucas horas.
-          </p>
-          <p>
-            As fotos dos convidados guardam o lado que ninguém planejou, e é ele que costuma emocionar mais com o tempo. Reunir essas
-            imagens hoje é simples. Tentar recuperá-las daqui a alguns anos, quase impossível.
-          </p>
-        </Reveal>
+      <section className="fv-narrow fv-wine">
+        <div className="wrap fv-years">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/memorias/demo-pista.webp" alt="Noivos comemoram com os convidados sob um varal de luzes" loading="lazy" />
+          <Reveal className="fv-text">
+            <Eyebrow>Perspectiva</Eyebrow>
+            <h2 className="serif">Quanto vale rever esse dia daqui a 20 anos?</h2>
+            <p>
+              A festa leva meses de escolhas: vestido, decoração, buffet, música, fotografia. Tudo pensado para durar poucas horas.
+            </p>
+            <p>
+              As fotos dos convidados guardam o lado que ninguém planejou, e é ele que costuma emocionar mais com o tempo. Reunir essas
+              imagens hoje é simples. Tentar recuperá-las daqui a alguns anos, quase impossível.
+            </p>
+          </Reveal>
+        </div>
       </section>
 
       {/* 9. Planos */}
-      <section id="planos" className="fv-alt fv-narrow">
+      <section id="planos" className="fv-champagne fv-narrow">
         <div className="wrap">
           <Reveal className="section-head center">
             <Eyebrow center>Planos</Eyebrow>
@@ -302,7 +302,7 @@ export default function LpMemorias({ whatsapp, email, instagram, sampleQr }: Pro
       </section>
 
       {/* 13. Chamada final */}
-      <section id="quero" className="fv-final">
+      <section id="quero" className="fv-final fv-night">
         <div className="wrap fv-final-grid">
           <Reveal>
             <h2 className="serif">Seu casamento merece ser visto de todos os ângulos</h2>
@@ -377,6 +377,56 @@ function PanelButton() {
     <a className="btn btn-line fv-panel-btn" href={session === "in" ? "/lp-memorias/conta" : "/lp-memorias/entrar"}>
       {session === "in" ? "Painel" : "Entrar ou cadastrar"}
     </a>
+  );
+}
+
+const ICONS: Record<(typeof HIGHLIGHTS)[number]["icon"], string> = {
+  phone: "M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.500ZM10.5 18.500h3",
+  screen: "M3 4.500h18v12H3ZM12 16.500v3.500M8 20h8",
+  check: "M12 2.500l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6ZM8.5 12l2.5 2.5 4.5-5",
+  video: "M3 6h12v12H3ZM15 10.500l6-3.500v10l-6-3.5",
+  download: "M12 3v12M7 10.500l5 5 5-5M4 20.500h16",
+  lock: "M5 10.500h14v10H5ZM8 10.500V7a4 4 0 0 1 8 0v3.500M12 14.500v2.5",
+};
+
+/** Seis destaques à vista; a lista completa fica a um toque. */
+function Features() {
+  const [open, setOpen] = useState(false);
+  const total = FEATURE_GROUPS.reduce((sum, group) => sum + group.items.length, 0);
+  return (
+    <>
+      <ul className="fv-highlights">
+        {HIGHLIGHTS.map((item) => (
+          <li key={item.title}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[item.icon]} /></svg>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="fv-more">
+        <button type="button" className="btn btn-line" aria-expanded={open} aria-controls="todas-funcionalidades" onClick={() => setOpen(!open)}>
+          {open ? "Mostrar menos" : `Ver todas as ${total} funcionalidades`}
+        </button>
+      </div>
+      <div className="fv-feature-grid" id="todas-funcionalidades" hidden={!open}>
+        {FEATURE_GROUPS.map((group) => (
+          <article key={group.title} className="fv-feature-group">
+            <h3 className="serif">{group.title}</h3>
+            <ul>
+              {group.items.map((item) => (
+                <li key={item.title}>
+                  <strong>{item.title}</strong>
+                  <span>{item.text}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </>
   );
 }
 
