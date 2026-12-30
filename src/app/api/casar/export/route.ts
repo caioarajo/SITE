@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireOwnSite } from "@/lib/casar/auth";
 import { listRecords } from "@/lib/casar/store";
 import { coupleNames, formatDate, paletteOf, sectionLabel, type Venue } from "@/lib/casar/types";
+import { publicOrigin } from "@/lib/origin";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   const { site } = guard;
   const { data } = site;
   const { palette } = paletteOf(data);
-  const origin = request.nextUrl.origin;
+  const origin = publicOrigin(request);
   const src = (url: string) => esc(url.startsWith("/") ? `${origin}${url}` : url);
   const img = (url: string) => (url ? `<img src="${src(url)}" alt="">` : "");
   const section = (title: string, body: string) => (body ? `<section><h2>${esc(title)}</h2>${body}</section>` : "");

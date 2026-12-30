@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 import { buildConsentUrl } from "@/lib/googleCalendar";
+import { publicOrigin } from "@/lib/origin";
 
 export const runtime = "nodejs";
 
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
   }
 
   const state = crypto.randomUUID();
-  const redirectUri = `${request.nextUrl.origin}/api/google/callback`;
+  const redirectUri = `${publicOrigin(request)}/api/google/callback`;
   const response = NextResponse.redirect(buildConsentUrl(redirectUri, state));
   response.cookies.set("google_oauth_state", state, {
     httpOnly: true,

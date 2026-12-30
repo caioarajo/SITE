@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { changePassword, confirmEmail, currentUser, requestPasswordReset, setNewPassword, signIn, signOut, signUp } from "@/lib/casar/auth";
 import { siteByOwner } from "@/lib/casar/store";
+import { publicOrigin } from "@/lib/origin";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
   if (body.action === "forgot") {
     if (!validEmail) return NextResponse.json({ error: "Informe um e-mail válido." }, { status: 400 });
-    return NextResponse.json({ ok: true, ...(await requestPasswordReset(email, request.nextUrl.origin)) });
+    return NextResponse.json({ ok: true, ...(await requestPasswordReset(email, publicOrigin(request))) });
   }
 
   if (!validEmail && body.action !== "reset" && body.action !== "change") return NextResponse.json({ error: "Informe um e-mail válido." }, { status: 400 });
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Para criar a conta, é preciso aceitar os termos de uso." }, { status: 400 });
   }
 
-  const result = body.action === "signup" ? await signUp(email, password, request.nextUrl.origin, Boolean(body.marketing)) : await signIn(email, password);
+  const result = body.action === "signup" ? await signUp(email, password, publicOrigin(request), Boolean(body.marketing)) : await signIn(email, password);
   if (result.error) return NextResponse.json({ error: result.error }, { status: 400 });
   if (result.needsConfirmation) return NextResponse.json({ needsConfirmation: true });
   return NextResponse.json({ ok: true });

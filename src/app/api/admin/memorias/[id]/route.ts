@@ -3,6 +3,7 @@ import { requireEventAccess } from "@/lib/memorias/access";
 import { adminState, BUCKET, newToken, notifyChanged, pathsOf, removeEventFiles, settingsOf } from "@/lib/memorias/server";
 import type { WallSettings } from "@/lib/memorias/types";
 import type { Database, Json } from "@/lib/database.types";
+import { publicOrigin } from "@/lib/origin";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ function sanitizeSettings(patch: Partial<WallSettings>): Partial<WallSettings> {
 export async function GET(request: NextRequest, { params }: Params) {
   const access = await requireEventAccess((await params).id);
   if ("error" in access) return access.error;
-  return NextResponse.json(await adminState(access.event, request.nextUrl.origin));
+  return NextResponse.json(await adminState(access.event, publicOrigin(request)));
 }
 
 export async function POST(request: NextRequest, { params }: Params) {
