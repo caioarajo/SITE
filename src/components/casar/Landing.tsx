@@ -45,7 +45,7 @@ function heroPreview() {
   data.couple.name2 = "Rafael";
   data.wedding = { date: "2027-07-21", city: "Manaus · AM" };
   data.theme = { ...data.theme, id: "jardim" };
-  data.intro.heroImage = "/images/casar/art-4.jpg";
+  data.intro.heroImage = "/images/casar/art-3.jpg";
   return toPublicData(data);
 }
 
