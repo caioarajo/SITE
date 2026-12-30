@@ -558,7 +558,7 @@
 
 /* ------- Página inicial ------- */
 .lc-landing{--land-gut:clamp(20px, 6vw, 96px);}
-.lc-land-nav{position:static; background:#fff; color:var(--navy); padding:16px var(--land-gut); border-bottom:1px solid var(--line);}
+.lc-land-nav{position:static; background:#fbf4ea; color:var(--navy); padding:16px var(--land-gut); border-bottom:1px solid var(--line);}
 .lc-land-nav nav{color:var(--navy);}
 .lc-land-nav nav a:hover{color:var(--gold); text-decoration:none;}
 .lc-land-hero{display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, .95fr); align-items:center; gap:clamp(24px, 5vw, 80px); min-height:0; padding:clamp(36px, 5vw, 72px) var(--land-gut); background:var(--cream); color:var(--espresso); text-align:left;}
@@ -605,6 +605,33 @@
 .lc-paper-show strong{font-family:'Cinzel', serif; font-weight:400; font-size:clamp(14px, 9cqw, 30px); line-height:1.1;}
 .lc-paper-show strong.is-script{font-family:'Great Vibes', cursive; font-size:clamp(20px, 13cqw, 42px);}
 .lc-paper-show span{font-size:clamp(9px, 4.4cqw, 15px);}
+
+/* Cores da página inicial: cada parte tem um tom, com ramos de eucalipto nos cantos */
+.lc-landing{--rose:#efd9cd; --champagne:#f6ebdc; --sage:#dce2d1; --ivory:#fffaf2; --gold-ink:#7d5626; background:var(--champagne);}
+.lc-landing .lc-eyebrow{color:var(--gold-ink);}
+.lc-landing .lc-btn-ghost{background:var(--ivory);}
+.lc-land-hero{background:radial-gradient(60% 75% at 76% 46%, #fff6ea 0, rgba(255,246,234,0) 100%), linear-gradient(118deg, #f8ebdf 0, var(--rose) 58%, #e3c1b1 100%);}
+.lc-land-hero,.lc-land-section[class*=" is-"]{position:relative; isolation:isolate; overflow:clip;}
+.lc-land-hero::before,.lc-land-section[class*=" is-"]::before,.lc-land-section[class*=" is-"]::after{
+  content:""; position:absolute; z-index:-1; width:clamp(150px, 21vw, 300px); aspect-ratio:380/620; background:var(--leaf, #7f8b69); opacity:.3; pointer-events:none;
+  -webkit-mask:url("/images/casar/ramo.svg") center / contain no-repeat; mask:url("/images/casar/ramo.svg") center / contain no-repeat;
+}
+.lc-land-hero::before{left:auto; right:-70px; top:-80px; transform:scale(-1, -1) rotate(8deg); opacity:.22; --leaf:#a8705c;}
+.lc-land-section[class*=" is-"]::before{left:-60px; top:-70px; transform:scaleY(-1) rotate(12deg);}
+.lc-land-section[class*=" is-"]::after{right:-60px; bottom:-70px; transform:scaleX(-1) rotate(12deg);}
+.is-champagne{background:var(--champagne); --leaf:#c39a62;}
+.is-sage{background:var(--sage); --leaf:#75845f;}
+.is-rose{background:linear-gradient(#efd9cd, #e8cbbd); --leaf:#b07a66;}
+.is-navy{background:radial-gradient(80% 60% at 50% 0, #25427a 0, var(--navy) 60%, #14254a 100%); color:var(--cream-alt); --leaf:#c9a366;}
+.lc-root .is-navy > h2{color:#fff;} /* só o título da seção: as miniaturas têm os próprios h2 */
+.is-navy .lc-eyebrow{color:#dcb97f;}
+.is-navy .lc-theme h3{color:#f1e0c2 !important;}
+.is-navy > .lc-btn{background:var(--gold); border-color:var(--gold);}
+.lc-steps li,.lc-land-details article{padding:24px; border:1px solid rgba(171,127,63,.28); border-radius:16px; background:var(--ivory); box-shadow:0 18px 36px -30px rgba(80,50,30,.6);}
+.lc-steps li{border-top:3px solid var(--gold);}
+.lc-bento-card{background:var(--ivory); box-shadow:0 22px 40px -32px rgba(40,55,30,.7);}
+.lc-bento-art:not(.lc-demo-note){background:var(--champagne);}
+.is-sage .lc-faq{padding:8px 26px; border-radius:16px; background:var(--ivory);}
 
 /* ------- Papelaria no painel ------- */
 .lc-template-grid{grid-template-columns:repeat(auto-fill, minmax(78px, 1fr)); margin-top:0;}

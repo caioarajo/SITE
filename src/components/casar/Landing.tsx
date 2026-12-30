@@ -92,7 +92,7 @@ export default function Landing({ whatsapp }: { whatsapp: string }) {
         </div>
       </div>
 
-      <div className="lc-land-section" id="como-funciona">
+      <div className="lc-land-section is-champagne" id="como-funciona">
         <p className="lc-eyebrow">Como funciona</p>
         <h2>Do link ao grande dia, em três passos</h2>
         <ol className="lc-steps">
@@ -106,7 +106,7 @@ export default function Landing({ whatsapp }: { whatsapp: string }) {
         </ol>
       </div>
 
-      <div className="lc-land-section lc-land-tint">
+      <div className="lc-land-section is-sage">
         <p className="lc-eyebrow">Tudo em um só lugar</p>
         <h2>O que dá trabalho fica simples</h2>
         <div className="lc-bento">
@@ -142,7 +142,7 @@ export default function Landing({ whatsapp }: { whatsapp: string }) {
         </div>
       </div>
 
-      <div className="lc-land-section" id="temas">
+      <div className="lc-land-section is-navy" id="temas">
         <p className="lc-eyebrow">Temas</p>
         <h2>Um estilo para cada casal</h2>
         <p className="lc-land-lead">Doze temas, cada um com doze opções de cores e fontes à escolha. As miniaturas são o próprio site, em tamanho reduzido.</p>
@@ -152,7 +152,7 @@ export default function Landing({ whatsapp }: { whatsapp: string }) {
         <a className="lc-btn" href={SIGNUP}>Criar nosso site</a>
       </div>
 
-      <div className="lc-land-section lc-land-tint" id="papelaria">
+      <div className="lc-land-section is-rose" id="papelaria">
         <p className="lc-eyebrow">Papelaria digital</p>
         <h2>Convites prontos para o WhatsApp</h2>
         <p className="lc-land-lead">Save the date, convite e comunicado em 14 modelos. O nome e a data de vocês entram sozinhos.</p>
@@ -167,7 +167,7 @@ export default function Landing({ whatsapp }: { whatsapp: string }) {
         </div>
       </div>
 
-      <div className="lc-land-section">
+      <div className="lc-land-section is-champagne">
         <p className="lc-eyebrow">Informações</p>
         <h2>Tudo o que o convidado precisa saber</h2>
         <div className="lc-land-details">
@@ -188,7 +188,7 @@ export default function Landing({ whatsapp }: { whatsapp: string }) {
         <a className="lc-btn lc-btn-light" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">Falar com a LP</a>
       </div>
 
-      <div className="lc-land-section" id="duvidas">
+      <div className="lc-land-section is-sage" id="duvidas">
         <h2>Perguntas frequentes</h2>
         <div className="lc-faq">
           {FAQ.map((item, i) => (

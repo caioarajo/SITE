@@ -88,6 +88,10 @@ Usado só em momentos de confirmação (não repetir em cartões nem na abertura
 - **Convite do fornecedor** (modo `selo`): carimba só quando a confirmação acaba de ser gravada.
 - **Sem 3D** (reduzir movimento, sem WebGL, erro ou demora acima de 5s): tudo segue direto, sem animação.
 
+## Cores da página inicial da LP Casar
+
+Pedido do cliente (12/2026): menos branco. Cada seção tem um tom (`is-champagne`, `is-sage`, `is-navy`, `is-rose` em `lp-casar.css`), com ramos de eucalipto nos cantos (`images/casar/ramo.svg`, usado como máscara e colorido por `--leaf`).
+
 ## Convite em 3D na abertura da LP Casar
 
 Um convite de papel se abre em duas portas e o celular com o site do casal sobe de um bolso. Código em `components/casar/convite/`.
