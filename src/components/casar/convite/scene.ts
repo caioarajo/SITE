@@ -111,7 +111,7 @@ export async function createInvite(holder: HTMLElement, art: HTMLElement, onLost
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.001;
   sun.shadow.normalBias = 1.5;
-  Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 50, far: 1100 });
+  Object.assign(sun.shadow.camera, { left: -340, right: 340, top: 340, bottom: -340, near: 50, far: 1700 });
   const camera = new THREE.PerspectiveCamera(30, 1, 100, 3000);
   camera.position.z = DEPTH;
   const card = new THREE.Group();
@@ -177,7 +177,7 @@ export async function createInvite(holder: HTMLElement, art: HTMLElement, onLost
     g.fillText("21 DE JULHO DE 2027", HALF, 60);
   });
   const M = 50;
-  const medalArt = (text: string) => sheet(M, M, (g) => {
+  const medalArt = sheet(M, M, (g) => {
     g.fillStyle = "#182c52";
     g.fillRect(0, 0, M, M);
     g.strokeStyle = GOLD;
@@ -189,7 +189,7 @@ export async function createInvite(holder: HTMLElement, art: HTMLElement, onLost
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.font = "500 15px 'Playfair Display', serif";
-    g.fillText(text, M / 2, M / 2 + 1);
+    g.fillText("M&R", M / 2, M / 2 + 1);
   });
 
   const back = slab(CW, CH, paper(inside), edge);
@@ -209,7 +209,7 @@ export async function createInvite(holder: HTMLElement, art: HTMLElement, onLost
   const left = door(-1);
   const right = door(1);
   const goldEdge = keep(new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.3 }));
-  const medal = new THREE.Mesh(keep(new THREE.CylinderGeometry(M / 2, M / 2, 2.4, 64).rotateX(Math.PI / 2).rotateZ(Math.PI / 2)), [goldEdge, paper(medalArt("M&R")), paper(medalArt(""))]);
+  const medal = new THREE.Mesh(keep(new THREE.CylinderGeometry(M / 2, M / 2, 2.4, 64).rotateX(Math.PI / 2).rotateZ(Math.PI / 2)), [goldEdge, paper(medalArt), goldEdge]);
   medal.position.set(-HALF, 0, 2.2);
   medal.castShadow = true;
   right.add(medal);
@@ -227,7 +227,7 @@ export async function createInvite(holder: HTMLElement, art: HTMLElement, onLost
   ground.renderOrder = -1;
   card.add(ground);
 
-  let k = 1; // no celular, convite e aparelho encolhem junto com a foto
+  let k = 1; // tamanho do convite e do aparelho, conforme a área
   let W = 0, H = 0, homeX = 0, homeY = 0, baseX = 0, baseY = 0;
   const resize = () => {
     const area = holder.getBoundingClientRect();
@@ -240,12 +240,13 @@ export async function createInvite(holder: HTMLElement, art: HTMLElement, onLost
     camera.aspect = W / H;
     camera.fov = (2 * Math.atan(H / 2 / DEPTH) * 180) / Math.PI;
     camera.updateProjectionMatrix();
-    k = Math.min(1, box.width / 440);
+    // aberto, o conjunto mede cerca de 1,62 x a largura do convite
+    k = Math.min((box.width / 440) * 1.65, (W - 6) / (CW * 1.68));
     const toX = area.left - box.left + W / 2;
     const toY = area.top - box.top + H / 2;
-    // centro do convite: à esquerda do arco, para não cobrir os noivos
-    homeX = 118 * k - toX;
-    homeY = toY - (box.height + 26 * k - (CH / 2) * k);
+    // centralizado, contando a parte do celular que passa acima do convite
+    homeX = box.width / 2 - toX;
+    homeY = toY - (box.height / 2 + 27 * k);
     // celular parado, em relação ao centro da cena (offset ignora o transform)
     baseX = phone.offsetLeft - toX;
     baseY = toY - phone.offsetTop;
@@ -278,6 +279,8 @@ export async function createInvite(holder: HTMLElement, art: HTMLElement, onLost
     card.rotation.set(back_ * 0.5 + look.y * 0.07, -back_ * 0.7 + look.x * 0.13 + (1 - l) * drop * 0.16, back_ * -0.12);
     left.rotation.y = -l * 2.05;
     right.rotation.y = r * 2.05;
+    // some enquanto a porta gira, para não sobrar atrás dela
+    medal.scale.setScalar(Math.max(0.001, 1 - ease((r - 0.12) / 0.45)));
     card.updateMatrixWorld(true);
 
     // celular: sobe por trás do bolso, recortado na borda dele, já com a perspectiva
@@ -344,13 +347,13 @@ export async function createInvite(holder: HTMLElement, art: HTMLElement, onLost
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     last = 0;
-    // no celular a foto começa fora da tela: espera a área do convite aparecer
+    // no celular o convite começa fora da tela: espera a área aparecer
     if (visible && !started) {
       started = true;
       art.classList.add("com-convite");
     }
     wake();
-  }, { threshold: 0.5 });
+  }, { threshold: 0.4 });
 
   // o celular fica recortado dentro do convite, então não serve para saber se a área está na tela
   const spot = document.createElement("i");

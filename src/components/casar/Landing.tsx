@@ -80,8 +80,6 @@ export default function Landing({ whatsapp }: { whatsapp: string }) {
           </div>
         </div>
         <div className="lc-land-hero-art" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/casar/art-3.jpg" alt="" />
           <PaperInvite />
           <div className="lc-phone lc-land-phone">
             <div className="lc-mini lc-mini-phone">

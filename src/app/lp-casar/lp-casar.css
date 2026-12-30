@@ -565,14 +565,16 @@
 .lc-land-hero-copy{display:flex; flex-direction:column; align-items:flex-start; gap:20px;}
 .lc-root .lc-land-hero h1{max-width:660px; color:var(--navy); font-size:clamp(36px, 4.6vw, 64px); line-height:1.1;}
 .lc-land-hero > .lc-land-hero-copy > p:not(.lc-eyebrow){max-width:520px; font-size:clamp(17px, 1.5vw, 20px);}
-.lc-land-hero-art{position:relative; justify-self:center; width:min(100%, 440px);}
-.lc-land-hero-art > img{display:block; width:100%; aspect-ratio:4/5; object-fit:cover; object-position:center top; border-radius:220px 220px 14px 14px; box-shadow:var(--shadow);}
+.lc-land-hero-art{position:relative; justify-self:center; width:min(100%, 440px); aspect-ratio:440/520;}
 .lc-land-phone{left:-44px; right:auto; bottom:-18px;}
-/* Convite em 3D: fica entre a foto e o celular, com folga para as portas se abrirem */
-.lc-land-convite{position:absolute; inset:0 -10px -64px -90px; z-index:1; pointer-events:none;}
+/* Convite em 3D, atrás do celular e com folga para as portas se abrirem. Sem 3D, entra a imagem pronta. */
+.lc-land-convite{position:absolute; inset:-20px calc(-1 * min(80px, var(--land-gut))) -50px; z-index:1; pointer-events:none;}
 .lc-land-convite canvas{display:block; width:100%; height:100%;}
 .lc-land-hero-art.com-convite{cursor:pointer;}
+.lc-land-hero-art:not(.com-convite) .lc-land-phone{visibility:hidden;}
 .com-convite .lc-land-phone{transform-origin:0 0;}
+.lc-land-convite img{display:none; width:100%; height:100%; object-fit:contain;}
+.sem-convite .lc-land-convite img{display:block;}
 .lc-steps{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:clamp(20px, 3vw, 48px); width:min(100%, 1080px); margin:28px 0 0; padding:0; list-style:none; text-align:left;}
 .lc-steps li{padding-top:18px; border-top:2px solid var(--gold);}
 .lc-steps span{font-family:'Playfair Display', serif; font-style:italic; font-size:34px; color:var(--gold); line-height:1;}
@@ -760,7 +762,8 @@
   .lc-land-hero{grid-template-columns:1fr;}
   .lc-land-hero-art{width:min(100%, 340px);}
   .lc-land-phone{left:-10px;}
-  .lc-land-convite{inset:0 -20px -36px;}
+  .lc-land-hero-art{aspect-ratio:340/370;}
+  .lc-land-convite{inset:-14px -20px -30px;}
   .lc-paper-show{grid-template-columns:repeat(2, minmax(0, 1fr));}
   .ls-lily{display:none;}
   .ls-bloom.is-c,.ls-bloom.is-d{display:none;}

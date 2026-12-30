@@ -93,9 +93,10 @@ Usado só em momentos de confirmação (não repetir em cartões nem na abertura
 Um convite de papel se abre em duas portas e o celular com o site do casal sobe de um bolso. Código em `components/casar/convite/`.
 
 - **Celular:** continua sendo a miniatura em HTML (`.lc-land-phone`); a cena só o move e o recorta na borda do bolso.
+- **Foto dos noivos:** retirada da abertura a pedido do cliente (12/2026); o convite ocupa o lugar dela.
 - **Capa:** usa `papelaria/requinte.jpg`. O que é dourado no desenho vira metal automaticamente.
 - **Quando toca:** uma vez, quando a área do convite aparece; clique ou toque fecha e abre de novo. Parada, não gasta bateria.
-- **Sem 3D** (reduzir movimento, sem WebGL ou erro): fica a foto com o celular ao lado.
+- **Sem 3D** (reduzir movimento, sem WebGL, erro ou demora acima de 7s): entra `images/casar/convite-aberto.webp`, uma captura da cena aberta. Se o convite mudar, gere outra.
 
 ## Fotos em 3D na abertura da LP Memórias
 
